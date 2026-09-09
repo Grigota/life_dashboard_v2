@@ -46,13 +46,11 @@ tree -I '.git|__pycache__|*.pyc' -a
 │   │   └── mental_2026-08.csv
 │   ├── physical
 │   │   ├── .DS_Store
-│   │   ├── 1.py
 │   │   ├── Health data file.csv
 │   │   └── Health data file.xlsx
-│   ├── social
-│   │   ├── .DS_Store
-│   │   └── social_2026-06.csv
-│   └── tableau_exports
+│   └── social
+│       ├── .DS_Store
+│       └── social_2026-06.csv
 ├── docker-compose.yml
 ├── docs
 │   ├── .DS_Store
@@ -69,6 +67,7 @@ tree -I '.git|__pycache__|*.pyc' -a
 │   │   └── .gitkeep
 │   ├── mart
 │   │   └── .gitkeep
+│   ├── raw_schema.sql
 │   └── stg
 │       └── .gitkeep
 ├── src
@@ -79,4 +78,4 @@ tree -I '.git|__pycache__|*.pyc' -a
 └── tests
     └── .gitkeep
 
-19 directories, 60 files
+18 directories, 60 files
