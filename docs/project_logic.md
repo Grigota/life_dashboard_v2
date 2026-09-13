@@ -109,7 +109,7 @@ The month/year can be derived later from the source filename. That transformatio
 The control layer contains something like:
 
 ```text
-ctl.file_runs
+ctl.pipeline_runs
 ```
 
 A file version is identified using a content hash:
@@ -131,7 +131,7 @@ transactions_2026-08.csv | XYZ789 | success
 
 If a CSV is corrected, its filename can remain unchanged while its contents and hash change. The corrected version can therefore be processed again.
 
-For this personal project, RAW keeps the **latest accepted version** rather than multiple historical copies of the same source file. Processing history remains in `ctl.file_runs`.
+For this personal project, RAW keeps the **latest accepted version** rather than multiple historical copies of the same source file. Processing history remains in `ctl.pipeline_runs`.
 
 A safe conceptual flow is:
 
