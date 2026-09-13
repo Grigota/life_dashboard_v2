@@ -1,5 +1,3 @@
-CREATE SCHEMA ctl;
-
 CREATE TABLE ctl.pipeline_runs (
 	run_id SERIAL PRIMARY KEY,
 	source_type TEXT NOT NULL,

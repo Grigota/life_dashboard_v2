@@ -52,20 +52,20 @@ Create the clean v2 repository and establish the target architecture before addi
 
 ### Tasks
 
-- [ ] Create `life_dashboard_v2` repository
-- [ ] Create initial project structure
-- [ ] Create PostgreSQL schemas:
-  - [ ] `raw`
-  - [ ] `stg`
-  - [ ] `dwh`
-  - [ ] `mart`
-  - [ ] `ctl`
-- [ ] Define initial tables
-- [ ] Move/prepare existing financial data for v2
-- [ ] Document architecture
-- [ ] Create initial README
-- [ ] Create `.gitignore`
-- [ ] Establish meaningful Git commit convention
+- [done] Create `life_dashboard_v2` repository
+- [done] Create initial project structure
+- [done] Create PostgreSQL schemas:
+  - [done] `raw`
+  - [done] `stg`
+  - [done] `dwh`
+  - [done] `mart`
+  - [done] `ctl`
+- [done] Define initial tables
+- [done] Move/prepare existing financial data for v2
+- [done] Document architecture
+- [done] Create initial README
+- [done] Create `.gitignore`
+- [done] Establish meaningful Git commit convention
 
 ### Deliverable
 

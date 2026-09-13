@@ -63,11 +63,13 @@ tree -I '.git|__pycache__|*.pyc' -a
 ├── requirements.txt
 ├── sql
 │   ├── .gitkeep
+│   ├── 000_create_schemas.sql
+│   ├── 001_init_raw.sql
+│   ├── 002_init_ctl.sql
 │   ├── dwh
 │   │   └── .gitkeep
 │   ├── mart
 │   │   └── .gitkeep
-│   ├── raw_schema.sql
 │   └── stg
 │       └── .gitkeep
 ├── src
@@ -78,4 +80,4 @@ tree -I '.git|__pycache__|*.pyc' -a
 └── tests
     └── .gitkeep
 
-18 directories, 60 files
+18 directories, 62 files

@@ -41,9 +41,9 @@ Full design rationale lives in [`docs/project_logic.md`](docs/project_logic.md).
 
 ## Status
 
-**Phase 1 — Project foundation** (in progress). See
-[`docs/roadmap.md`](docs/roadmap.md) for the full 9-phase plan, from raw
-ingestion through Airflow orchestration to a public, portfolio-ready release.
+**Phase 1 — Project foundation** ✅ complete. Phase 2 (RAW ingestion) starting next. 
+See [`docs/roadmap.md`](docs/roadmap.md) for the full 9-phase plan, from raw ingestion 
+through Airflow orchestration to a public, portfolio-ready release.
 
 ## Tech stack
 

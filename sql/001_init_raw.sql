@@ -1,5 +1,3 @@
-CREATE SCHEMA raw;
-
 CREATE TABLE raw.transactions (
 	transaction_id SERIAL PRIMARY KEY,
 	day SMALLINT NOT NULL,
