@@ -1,5 +1,6 @@
 # Personal data — never commit real data
 data/
+note.md
 
 # Environment / secrets
 .env

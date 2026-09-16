@@ -1,6 +1,6 @@
-tree -I '.git|__pycache__|*.pyc' -a
 .
 ├── .DS_Store
+├── .env
 ├── .gitignore
 ├── Dockerfile
 ├── README.md
@@ -60,6 +60,7 @@ tree -I '.git|__pycache__|*.pyc' -a
 │   ├── project_logic.md
 │   ├── repo_structure.md
 │   └── roadmap.md
+├── note.md
 ├── requirements.txt
 ├── sql
 │   ├── .gitkeep
@@ -73,11 +74,14 @@ tree -I '.git|__pycache__|*.pyc' -a
 │   └── stg
 │       └── .gitkeep
 ├── src
+│   ├── __init__.py
+│   ├── db.py
 │   └── ingestion
+│       ├── __init__.py
 │       ├── fx_rates.py
 │       ├── snapshots.py
 │       └── transactions.py
 └── tests
     └── .gitkeep
 
-18 directories, 62 files
+18 directories, 67 files
