@@ -1,11 +1,15 @@
 import os
 import hashlib
+import sys
 from datetime import datetime
 import pandas as pd
 from sqlalchemy import text
 from src.db import get_engine
+from src.ctl import start_run, finish_run_success, finish_run_failure
 
 TRANSACTIONS_DIR = "data/finance/transactions"
+REQUIRED_COLUMNS = {"day", "amount", "category"}
+
 
 def get_file_hash(filepath):
     """Hash the file's contents so we can detect corrected versions of a file with the same name."""
@@ -42,53 +46,6 @@ def needs_processing(engine, filename, current_hash):
     last_hash = get_last_successful_hash(engine, filename)
     return last_hash != current_hash
 
-
-def start_run(engine, filename, file_hash):
-    """
-    Insert a new 'running' row into ctl.pipeline_runs and return its run_id,
-    so later steps can update it on success/failure.
-    """
-    query = text("""
-        INSERT INTO ctl.pipeline_runs
-            (source_type, source_name, file_hash, status, started_at)
-        VALUES
-            ('file', :filename, :file_hash, 'running', :started_at)
-        RETURNING run_id
-    """)
-    with engine.begin() as conn:
-        result = conn.execute(query, {
-            "filename": filename,
-            "file_hash": file_hash,
-            "started_at": datetime.now()
-        })
-        return result.fetchone()[0]
-
-
-def finish_run_success(engine, run_id):
-    query = text("""
-        UPDATE ctl.pipeline_runs
-        SET status = 'success', finished_at = :finished_at
-        WHERE run_id = :run_id
-    """)
-    with engine.begin() as conn:
-        conn.execute(query, {"run_id": run_id, "finished_at": datetime.now()})
-
-
-def finish_run_failure(engine, run_id, error_message):
-    query = text("""
-        UPDATE ctl.pipeline_runs
-        SET status = 'failed', finished_at = :finished_at, error_message = :error_message
-        WHERE run_id = :run_id
-    """)
-    with engine.begin() as conn:
-        conn.execute(query, {
-            "run_id": run_id,
-            "finished_at": datetime.now(),
-            "error_message": str(error_message)
-        })
-
-
-REQUIRED_COLUMNS = {"day", "amount", "category"}
 
 def read_and_validate(filepath):
     """
@@ -128,14 +85,14 @@ def load_to_raw(engine, df, filename, run_id):
         df.to_sql("transactions", conn, schema="raw", if_exists="append", index=False)
 
 
-def process_file(engine, filepath):
+def process_file(engine, filepath, force=False):
     filename = os.path.basename(filepath)
     file_hash = get_file_hash(filepath)
 
-    if not needs_processing(engine, filename, file_hash):
+    if not force and not needs_processing(engine, filename, file_hash):
         return  # already loaded this exact version, nothing to do
 
-    run_id = start_run(engine, filename, file_hash)
+    run_id = start_run(engine, source_type="file", source_name=filename, file_hash=file_hash)
 
     try:
         df = read_and_validate(filepath)
@@ -149,9 +106,10 @@ def process_file(engine, filepath):
 
 def main():
     engine = get_engine()
+    force = "--force" in sys.argv
     for fname in sorted(os.listdir(TRANSACTIONS_DIR)):
         if fname.endswith(".csv"):
-            process_file(engine, os.path.join(TRANSACTIONS_DIR, fname))
+            process_file(engine, os.path.join(TRANSACTIONS_DIR, fname), force=force)
 
 
 if __name__ == "__main__":

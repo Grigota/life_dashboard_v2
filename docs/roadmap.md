@@ -82,15 +82,15 @@ Build reliable ingestion from personal CSV files and external API data.
 
 ### Tasks
 
-- [ ] Implement transaction CSV ingestion
-- [ ] Implement snapshot CSV ingestion
-- [ ] Implement FX-rate API ingestion
-- [ ] Store source data in `raw`
-- [ ] Preserve source metadata
-- [ ] Implement file-version identification using file hash
-- [ ] Develop `ctl.file_runs`
-- [ ] Handle successful and failed ingestion attempts
-- [ ] Make ingestion idempotent
+- [done] Implement transaction CSV ingestion
+- [done] Implement snapshot CSV ingestion
+- [done] Implement FX-rate API ingestion
+- [done] Store source data in `raw`
+- [done] Preserve source metadata
+- [done] Implement file-version identification using file hash
+- [done] Develop `ctl.file_runs`
+- [done] Handle successful and failed ingestion attempts
+- [done] Make ingestion idempotent
 
 ### Deliverable
 

@@ -1,5 +1,4 @@
 # Commit convention — quick and standard, no need to overthink it: Conventional Commits, type: short description
-
 feat:     new functionality (a script, a table, a view)
 fix:      bug fix
 docs:     documentation only
