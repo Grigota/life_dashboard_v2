@@ -1,0 +1,123 @@
+import re
+import glob
+import os
+import requests
+import pandas as pd
+from datetime import datetime
+from sqlalchemy import text
+from src.ctl import start_run, finish_run_success, finish_run_failure
+from src.db import get_engine
+
+SNAPSHOTS_DIR = "data/finance/snapshots"
+CURRENCIES = ["USD", "EUR", "RUB", "AED"]
+
+
+def get_snapshot_dates():
+    """
+    For each snapshot file, extract year+month from the filename and the
+    day from the file's contents, to know which calendar dates need an
+    FX rate. Used only to decide what to request — not stored as-is.
+    """
+    dates = []
+    for filepath in sorted(glob.glob(f"{SNAPSHOTS_DIR}/*.csv")):
+        match = re.search(r"(\d{4})-(\d{2})", filepath)
+        year, month = match.group(1), match.group(2)
+
+        df = pd.read_csv(filepath)
+        df.columns = df.columns.str.strip().str.lower()
+        unique_days = df["day"].unique()
+
+        if len(unique_days) != 1:
+            raise ValueError(f"{filepath}: expected one snapshot day, found {unique_days}")
+
+        day = int(unique_days[0])
+        dates.append(f"{year}-{month}-{day:02d}")
+
+    return dates
+
+
+def rates_exist_for_date(engine, date):
+    """
+    Skip the API call entirely if we already have rates for this date —
+    avoids wasting quota on reruns.
+    """
+    query = text("SELECT 1 FROM raw.fx_rates WHERE date = :date LIMIT 1")
+    with engine.connect() as conn:
+        result = conn.execute(query, {"date": date}).fetchone()
+    return result is not None
+
+
+def fetch_rates(date):
+    """
+    Call the API for one historical date, source=USD, requesting every
+    currency we currently track. Returns the raw JSON response.
+    """
+    api_key = os.getenv("FX_API_KEY")
+    url = "https://api.exchangerate.host/historical"
+    params = {
+        "access_key": api_key,
+        "date": date,
+        "source": "USD",
+        "currencies": ",".join(CURRENCIES),
+    }
+    response = requests.get(url, params=params)
+    data = response.json()
+
+    if not data.get("success"):
+        raise ValueError(f"API call failed for {date}: {data}")
+
+    return data
+
+
+def load_to_raw(engine, data, run_id):
+    """
+    Store the API's quotes literally, one row per currency pair.
+    No conversion math — RAW mirrors exactly what the API returned.
+    """
+    date = data["date"]
+    timestamp = data["timestamp"]
+    quotes = data["quotes"]  # e.g. {"USDRUB": 72.45, "USDAED": 3.67, ...}
+
+    rows = [
+        {
+            "date": date,
+            "currency_pair": pair,
+            "rate": rate,
+            "rate_timestamp": timestamp,
+            "loaded_at": datetime.now(),
+            "api_run_id": run_id,
+        }
+        for pair, rate in quotes.items()
+    ]
+    df = pd.DataFrame(rows)
+
+    with engine.begin() as conn:
+        conn.execute(text("DELETE FROM raw.fx_rates WHERE date = :date"), {"date": date})
+        df.to_sql("fx_rates", conn, schema="raw", if_exists="append", index=False)
+
+
+def process_date(engine, date):
+    if rates_exist_for_date(engine, date):
+        return  # already have rates for this date, nothing to do
+
+    run_id = start_run(engine, source_type="api", source_name=date)
+
+    try:
+        data = fetch_rates(date)
+        load_to_raw(engine, data, run_id)
+        finish_run_success(engine, run_id)
+        print(f"{date}: loaded ({len(data['quotes'])} rates)")
+    except Exception as e:
+        finish_run_failure(engine, run_id, e)
+        print(f"{date}: FAILED — {e}")
+
+
+def main():
+    engine = get_engine()
+    dates = get_snapshot_dates()
+    for date in dates:
+        process_date(engine, date)
+
+
+if __name__ == "__main__":
+    main()
