@@ -1,4 +1,4 @@
-CREATE TABLE stg.category_lookup (
+CREATE TABLE stg.transactions_category_lookup (
     raw_category   TEXT PRIMARY KEY,
     clean_category TEXT NOT NULL,
     flow_type      TEXT NOT NULL  -- 'Income' or 'Expense'

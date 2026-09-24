@@ -11,7 +11,7 @@ checked AS (
         (fb.month_start + INTERVAL '1 month - 1 day')::date AS month_end
     FROM raw.transactions r
     CROSS JOIN file_bounds fb
-    LEFT JOIN stg.category_lookup cl ON LOWER(TRIM(REPLACE(r.category, CHR(160), ''))) = LOWER(cl.raw_category)
+    LEFT JOIN stg.transactions_category_lookup cl ON LOWER(TRIM(REPLACE(r.category, CHR(160), ''))) = LOWER(cl.raw_category)
     WHERE r.source_file = :source_file
 )
 SELECT

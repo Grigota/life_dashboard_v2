@@ -12,5 +12,5 @@ SELECT
     r.source_file,
     :file_run_id
 FROM raw.transactions r
-JOIN stg.category_lookup cl ON LOWER(TRIM(REPLACE(r.category, CHR(160), ''))) = LOWER(cl.raw_category)
+JOIN stg.transactions_category_lookup cl ON LOWER(TRIM(REPLACE(r.category, CHR(160), ''))) = LOWER(cl.raw_category)
 WHERE r.source_file = :source_file;
