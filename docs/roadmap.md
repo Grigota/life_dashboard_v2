@@ -107,21 +107,21 @@ Create the clean staging layer and formalise the validation rules already develo
 
 ### Tasks
 
-- [ ] Create `stg.transactions`
-- [ ] Create `stg.snapshots`
-- [ ] Create `stg.fx_rates`
-- [ ] Move transformations from Python into appropriate SQL where practical
-- [ ] Construct full dates from source filename + day
-- [ ] Standardise categories
-- [ ] Validate required columns
-- [ ] Validate data types
-- [ ] Validate dates/days
-- [ ] Validate amounts
-- [ ] Validate reference values
-- [ ] Implement business rules
-- [ ] Decide how invalid records are reported/quarantined
-- [ ] Add `ctl` validation/error information
-- [ ] Add automated tests for important transformation logic
+- [done] Create `stg.transactions`
+- [done] Create `stg.snapshots`
+- [done] Create `stg.fx_rates`
+- [done] Move transformations from Python into appropriate SQL where practical
+- [done] Construct full dates from source filename + day
+- [done] Standardise categories
+- [done] Validate required columns (RAW checks column existence; STG relies on that)
+- [done] Validate data types
+- [done] Validate dates/days
+- [done] Validate amounts
+- [done] Validate reference values
+- [done] Implement business rules 
+- [done] Decide how invalid records are reported/quarantined (whole-file rejection, message in ctl.pipeline_runs.error_message)
+- [done] Add `ctl` validation/error information
+- [done] Add automated tests for important transformation logic (Python-level for transactions only; SQL-level deferred to Phase 6)
 
 ### Example business rule
 

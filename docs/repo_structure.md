@@ -2,6 +2,14 @@
 ├── .DS_Store
 ├── .env
 ├── .gitignore
+├── .pytest_cache
+│   ├── .gitignore
+│   ├── CACHEDIR.TAG
+│   ├── README.md
+│   └── v
+│       └── cache
+│           ├── lastfailed
+│           └── nodeids
 ├── Dockerfile
 ├── README.md
 ├── dags
@@ -28,7 +36,8 @@
 │   │   │   ├── snapshots_2026-05.csv
 │   │   │   ├── snapshots_2026-06.csv
 │   │   │   ├── snapshots_2026-07.csv
-│   │   │   └── snapshots_2026-08.csv
+│   │   │   ├── snapshots_2026-08.csv
+│   │   │   └── snapshots_2026-09.csv
 │   │   └── transactions
 │   │       ├── .DS_Store
 │   │       ├── transactions_2026-01.csv
@@ -38,7 +47,8 @@
 │   │       ├── transactions_2026-05.csv
 │   │       ├── transactions_2026-06.csv
 │   │       ├── transactions_2026-07.csv
-│   │       └── transactions_2026-08.csv
+│   │       ├── transactions_2026-08.csv
+│   │       └── transactions_2026-09.csv
 │   ├── mental
 │   │   ├── .DS_Store
 │   │   ├── mental_2026-06.xlsx
@@ -61,30 +71,55 @@
 │   ├── repo_structure.md
 │   └── roadmap.md
 ├── note.md
+├── pytest.ini
 ├── requirements.txt
 ├── sql
+│   ├── .DS_Store
 │   ├── .gitkeep
 │   ├── 000_create_schemas.sql
 │   ├── 001_init_raw.sql
 │   ├── 002_init_ctl.sql
 │   ├── 003_add_snapshot_currency.sql
+│   ├── 004_add_ctl_foreign_keys.sql
 │   ├── dwh
 │   │   └── .gitkeep
 │   ├── mart
 │   │   └── .gitkeep
 │   └── stg
-│       └── .gitkeep
+│       ├── .gitkeep
+│       ├── 001_create_transactions_category_lookup.sql
+│       ├── 002_create_transactions.sql
+│       ├── 003_validate_transactions.sql
+│       ├── 004_load_transactions.sql
+│       ├── 005_create_fx_rates.sql
+│       ├── 006_create_snapshot_category_lookup.sql
+│       ├── 007_create_snapshots.sql
+│       ├── 008_validate_fx_rates.sql
+│       ├── 009_load_fx_rates.sql
+│       ├── 010_validate_snapshots.sql
+│       └── 011_load_snapshots.sql
 ├── src
 │   ├── .DS_Store
 │   ├── __init__.py
 │   ├── ctl.py
 │   ├── db.py
-│   └── ingestion
+│   ├── ingestion
+│   │   ├── __init__.py
+│   │   ├── fx_rates.py
+│   │   ├── snapshots.py
+│   │   └── transactions.py
+│   └── staging
 │       ├── __init__.py
 │       ├── fx_rates.py
 │       ├── snapshots.py
 │       └── transactions.py
 └── tests
-    └── .gitkeep
+    ├── .gitkeep
+    ├── ingestion
+    │   ├── __init__.py
+    │   └── test_transactions.py
+    └── staging
+        ├── __init__.py
+        └── test_transactions.py
 
-18 directories, 70 files
+24 directories, 99 files
