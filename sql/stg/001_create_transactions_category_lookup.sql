@@ -4,7 +4,7 @@ CREATE TABLE stg.transactions_category_lookup (
     flow_type      TEXT NOT NULL  -- 'Income' or 'Expense'
 );
 
-INSERT INTO stg.category_lookup (raw_category, clean_category, flow_type) VALUES
+INSERT INTO stg.transactions_category_lookup (raw_category, clean_category, flow_type) VALUES
     ('Capex',       'Planned',    'Expense'),
     ('Groceries',   'Groceries',  'Expense'),
     ('Community',   'Community',  'Expense'),

@@ -19,6 +19,3 @@ ALTER TABLE stg.transactions
     FOREIGN KEY (raw_transaction_id)
     REFERENCES raw.transactions (transaction_id)
     ON DELETE CASCADE;
-
-
-DROP TABLE stg.transactions 
