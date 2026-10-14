@@ -1,0 +1,99 @@
+# DWH data model
+
+The `dwh` schema holds the reusable analytical model: four dimensions and three fact
+tables. Dashboard-specific logic (savings rate, capital growth, RUB conversion) lives in
+`mart`, not here.
+
+## ER diagram
+
+```mermaid
+erDiagram
+    dim_date ||--o{ fact_transactions : "date_key"
+    dim_date ||--o{ fact_snapshots : "date_key"
+    dim_date ||--o{ fact_fx_rates : "date_key"
+    dim_transaction_category ||--o{ fact_transactions : "category_id"
+    dim_capital_category ||--o{ fact_snapshots : "capital_category_id"
+    dim_currency ||--o{ fact_snapshots : "currency_id"
+    dim_currency ||--o{ fact_fx_rates : "currency_id"
+
+    dim_date {
+        date date_key PK
+        smallint year
+        smallint quarter
+        smallint month
+        date month_start
+        smallint day_of_month
+        smallint day_of_week
+        smallint iso_week
+    }
+    dim_currency {
+        int currency_id PK
+        text currency_code UK
+    }
+    dim_transaction_category {
+        int category_id PK
+        text category UK
+        text flow_type
+    }
+    dim_capital_category {
+        int capital_category_id PK
+        text account UK
+        text capital_group
+    }
+    fact_transactions {
+        int transaction_id PK
+        date date_key FK
+        int category_id FK
+        numeric amount
+    }
+    fact_snapshots {
+        int snapshot_id PK
+        date date_key FK
+        int capital_category_id FK
+        int currency_id FK
+        numeric amount
+    }
+    fact_fx_rates {
+        int fx_rate_id PK
+        date date_key FK
+        int currency_id FK
+        numeric rate_to_usd
+    }
+```
+
+## Grain
+
+| Table | One row = |
+|---|---|
+| `fact_transactions` | one financial transaction |
+| `fact_snapshots` | one account balance, in one currency, on one snapshot date |
+| `fact_fx_rates` | one FX-rate observation for one currency on one date |
+
+## Keys and constraints
+
+| Table | Primary key | Foreign keys | Other constraints |
+|---|---|---|---|
+| `dim_date` | `date_key` (the date itself) | none | generated 2025-01-01 to 2030-12-31 |
+| `dim_currency` | `currency_id` | none | `UNIQUE (currency_code)` |
+| `dim_transaction_category` | `category_id` | none | `UNIQUE (category)`, `flow_type IN ('Income', 'Expense')` |
+| `dim_capital_category` | `capital_category_id` | none | `UNIQUE (account)` |
+| `fact_transactions` | `transaction_id` | `date_key` → `dim_date`, `category_id` → `dim_transaction_category` | none (identical transactions are legitimate) |
+| `fact_snapshots` | `snapshot_id` | `date_key` → `dim_date`, `capital_category_id` → `dim_capital_category`, `currency_id` → `dim_currency` | `UNIQUE (date_key, capital_category_id, currency_id)`, `amount >= 0` |
+| `fact_fx_rates` | `fx_rate_id` | `date_key` → `dim_date`, `currency_id` → `dim_currency` | `UNIQUE (date_key, currency_id)`, `rate_to_usd > 0` |
+
+## Design notes
+
+- **Surrogate keys** on every table except `dim_date`, which uses the date as its key.
+- **Loading:** dimensions are upserted on their natural key, so IDs stay stable. Facts are
+  full-refreshed from `stg` (`TRUNCATE` + `INSERT`) inside one transaction. There are no
+  foreign keys from `dwh` to `stg` row IDs.
+- **Failures are loud:** fact loads use `LEFT JOIN` to the dimensions, so an unmatched value
+  produces a `NULL` key and violates `NOT NULL` instead of dropping the row silently.
+- **Amounts:** `fact_transactions.amount` is signed, and `flow_type` comes from the category
+  dimension. `fact_snapshots.amount` stays in the original currency.
+- **RUB conversion happens in `mart`:** `rate_to_usd` means units of currency per 1 USD, so
+  an amount in currency X becomes RUB as `amount / rate_X * rate_RUB` using rates for the
+  same date.
+- **Positive expense amounts are valid** (e.g. lent money that is repaid). Expense totals
+  are net sums, so they reduce the category's expense.
+- **Verification:** `sql/dwh/011_verify_dwh.sql` returns rows only when something is wrong.
