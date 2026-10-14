@@ -1,0 +1,41 @@
+-- DWH consistency checks. Every branch returns rows ONLY when something is wrong,
+-- so an empty result = all checks passed.
+-- NOTE: no blank lines inside this query on purpose. DBeaver treats a blank line as a statement
+-- separator and would cut the UNION ALL in half.
+-- 1. Row counts: STG vs DWH
+SELECT 'transactions_count_mismatch' AS check_name,
+       (SELECT COUNT(*) FROM stg.transactions) || ' in STG vs '
+    || (SELECT COUNT(*) FROM dwh.fact_transactions) || ' in DWH' AS detail
+WHERE (SELECT COUNT(*) FROM stg.transactions) <> (SELECT COUNT(*) FROM dwh.fact_transactions)
+UNION ALL
+SELECT 'snapshots_count_mismatch',
+       (SELECT COUNT(*) FROM stg.snapshots) || ' in STG vs '
+    || (SELECT COUNT(*) FROM dwh.fact_snapshots) || ' in DWH'
+WHERE (SELECT COUNT(*) FROM stg.snapshots) <> (SELECT COUNT(*) FROM dwh.fact_snapshots)
+UNION ALL
+SELECT 'fx_rates_count_mismatch',
+       (SELECT COUNT(*) FROM stg.fx_rates) || ' in STG vs '
+    || (SELECT COUNT(*) FROM dwh.fact_fx_rates) || ' in DWH'
+WHERE (SELECT COUNT(*) FROM stg.fx_rates) <> (SELECT COUNT(*) FROM dwh.fact_fx_rates)
+-- 2. Every snapshot has an FX rate for its own currency on its date
+UNION ALL
+SELECT 'snapshot_missing_fx_rate',
+       s.date_key || ' / currency_id ' || s.currency_id
+FROM dwh.fact_snapshots s
+LEFT JOIN dwh.fact_fx_rates fx
+    ON fx.date_key = s.date_key AND fx.currency_id = s.currency_id
+WHERE fx.fx_rate_id IS NULL
+-- 3. Every snapshot date has a RUB rate (the mart converts everything to RUB)
+UNION ALL
+SELECT 'snapshot_date_missing_rub_rate', d.date_key::text
+FROM (SELECT DISTINCT date_key FROM dwh.fact_snapshots) d
+LEFT JOIN dwh.dim_currency rub ON rub.currency_code = 'RUB'
+LEFT JOIN dwh.fact_fx_rates r
+    ON r.date_key = d.date_key AND r.currency_id = rub.currency_id
+WHERE r.fx_rate_id IS NULL
+-- 4. Income must be positive (STG enforces it; re-checked at the model level)
+UNION ALL
+SELECT 'income_not_positive', f.date_key || ' / ' || c.category || ' / ' || f.amount
+FROM dwh.fact_transactions f
+JOIN dwh.dim_transaction_category c USING (category_id)
+WHERE c.flow_type = 'Income' AND f.amount <= 0;
