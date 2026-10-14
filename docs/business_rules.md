@@ -15,3 +15,11 @@ A failed load attempt is recorded in ctl.pipeline_runs but never overwrites the 
 # raw → ctl foreign keys
 `raw.transactions.file_run_id` and `raw.fx_rates.api_run_id` should reference
 `ctl.pipeline_runs.run_id` via FOREIGN KEY. The truncate order now matters. TRUNCATE ctl.pipeline_runs will fail while any table references it, and adding CASCADE to get around that would wipe raw and stg as well, so for a clean reset, truncate stg and raw first and ctl.pipeline_runs last.
+
+# transactions: sign of Expense amounts
+Only Income categories are sign-validated (amount must be positive).
+Expense categories may legitimately contain positive amounts, e.g. money lent
+out and later repaid, or a refund. These are not data errors and are not
+rejected or corrected. Expense totals are therefore computed as a net sum
+(SUM of signed amounts, then ABS), so a repayment reduces that category's
+expense instead of counting as income.
