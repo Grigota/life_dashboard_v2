@@ -48,7 +48,8 @@
 │   │       ├── transactions_2026-06.csv
 │   │       ├── transactions_2026-07.csv
 │   │       ├── transactions_2026-08.csv
-│   │       └── transactions_2026-09.csv
+│   │       ├── transactions_2026-09.csv
+│   │       └── transactions_2026-10.csv
 │   ├── mental
 │   │   ├── .DS_Store
 │   │   ├── mental_2026-06.xlsx
@@ -66,6 +67,7 @@
 │   ├── .DS_Store
 │   ├── business_rules.md
 │   ├── data_dictionary.md
+│   ├── data_model.md
 │   ├── metrics.md
 │   ├── project_logic.md
 │   ├── repo_structure.md
@@ -82,7 +84,18 @@
 │   ├── 003_add_snapshot_currency.sql
 │   ├── 004_add_ctl_foreign_keys.sql
 │   ├── dwh
-│   │   └── .gitkeep
+│   │   ├── .gitkeep
+│   │   ├── 001_create_dim_date.sql
+│   │   ├── 002_create_dim_currency.sql
+│   │   ├── 003_create_dim_transaction_category.sql
+│   │   ├── 004_create_dim_capital_category.sql
+│   │   ├── 005_create_fact_transactions.sql
+│   │   ├── 006_load_fact_transactions.sql
+│   │   ├── 007_create_fact_fx_rates.sql
+│   │   ├── 008_load_fact_fx_rates.sql
+│   │   ├── 009_create_fact_snapshots.sql
+│   │   ├── 010_load_fact_snapshots.sql
+│   │   └── 011_verify_dwh.sql
 │   ├── mart
 │   │   └── .gitkeep
 │   └── stg
@@ -103,6 +116,9 @@
 │   ├── __init__.py
 │   ├── ctl.py
 │   ├── db.py
+│   ├── dwh
+│   │   ├── __init__.py
+│   │   └── load.py
 │   ├── ingestion
 │   │   ├── __init__.py
 │   │   ├── fx_rates.py
@@ -122,4 +138,4 @@
         ├── __init__.py
         └── test_transactions.py
 
-24 directories, 99 files
+25 directories, 114 files
