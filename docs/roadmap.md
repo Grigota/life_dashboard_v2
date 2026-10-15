@@ -13,7 +13,7 @@ The project should demonstrate:
 - SQL-based transformations
 - Airflow orchestration
 - Docker
-- Tableau dashboard
+- Tableau dashboard covering all four life pillars
 - GitHub Actions / CI
 - clear technical documentation
 
@@ -40,6 +40,32 @@ The original `life_dashboard` project already provides a working foundation:
 The existing project is treated as **v1 / learning project**.
 
 The new repository/project will be a clean **v2 / portfolio project** based on the lessons learned from v1.
+
+---
+
+## Plan revision — 15 October 2026
+
+Phases 2–4 were built for the financial pillar only, and the old Phase 5 jumped straight to marts for the other pillars without any RAW / STG / DWH work beneath them. The revised plan fixes this:
+
+- All four pillars are now **in scope** for v2, because the dashboard metrics in `docs/metrics.md` cover all four.
+- Each pillar gets the same repeatable pattern: source → RAW → STG → DWH → MART.
+- Where real history is too short, **synthetic data** is used so the pipeline and metrics can be built and demonstrated (see "Synthetic data policy" below).
+- Docker, Airflow, Tableau and CI move later (Phases 8–10), so the orchestrated DAG covers every pillar.
+
+---
+
+## The pillar pattern
+
+Every pillar follows the same steps, so each one after finance should go faster:
+
+1. Define the source format (monthly CSV, columns, valid values)
+2. Define metrics (from `docs/metrics.md`) and business rules
+3. RAW ingestion script + `ctl` run tracking (hash, idempotent)
+4. STG table, lookup/reference values, validation SQL, load SQL
+5. DWH fact (+ dimension if needed), grain defined, load, consistency check
+6. MART dataset(s) matching the metric definitions
+7. Tests for the important transformation logic
+8. Documentation (data dictionary, business rules)
 
 ---
 
@@ -73,7 +99,7 @@ A clean repository with a documented architecture and empty/initial database str
 
 ---
 
-# Phase 2 — RAW ingestion
+# Phase 2 — RAW ingestion (finance)
 ## Weeks 3–4
 
 ### Objectives
@@ -98,7 +124,7 @@ A pipeline that can safely ingest CSV/API sources into `raw` without creating du
 
 ---
 
-# Phase 3 — STG transformations and data quality
+# Phase 3 — STG transformations and data quality (finance)
 ## Weeks 5–7
 
 ### Objectives
@@ -118,10 +144,10 @@ Create the clean staging layer and formalise the validation rules already develo
 - [done] Validate dates/days
 - [done] Validate amounts
 - [done] Validate reference values
-- [done] Implement business rules 
+- [done] Implement business rules
 - [done] Decide how invalid records are reported/quarantined (whole-file rejection, message in ctl.pipeline_runs.error_message)
 - [done] Add `ctl` validation/error information
-- [done] Add automated tests for important transformation logic (Python-level for transactions only; SQL-level deferred to Phase 6)
+- [done] Add automated tests for important transformation logic (Python-level for transactions only; SQL-level deferred to the testing phase)
 
 ### Example business rule
 
@@ -141,7 +167,7 @@ pipeline where clean data is published to staging and bad data is clearly report
 
 ---
 
-# Phase 4 — DWH model
+# Phase 4 — DWH model (finance)
 ## Weeks 8–10
 
 ### Objectives
@@ -160,10 +186,10 @@ Replace the current analytical views/tables with a reusable dimensional model.
 - [done] Create `dwh.fact_snapshots`
 - [done] Create `dwh.fact_fx_rates`
 - [done] Define grain for every fact table
-- [done] Define primary/foreign keys
+- [done] Define primary/foreign keys (document them in the data model doc)
 - [done] Load DWH from STG
 - [done] Verify data consistency
-- [done] Document the data model
+- [done] Document the data model (`docs/data_model.md` with Mermaid ER diagram)
 
 ### Deliverable
 
@@ -171,46 +197,117 @@ A clean analytical warehouse containing reusable facts and dimensions.
 
 ---
 
-# Phase 5 — Data marts
+# Phase 5 — Finance mart
 ## Weeks 11–12
 
 ### Objectives
 
-Build analytical datasets specifically for the four life-health areas.
+Turn the finance DWH into dashboard-ready datasets, and get the first complete dashboard slice working end to end.
 
-### Financial mart
+### Tasks
 
-- [ ] Monthly cashflow
-- [ ] Savings rate
-- [ ] Capital growth
-- [ ] Capital allocation
-- [ ] Expense analysis
-
-### Mental mart
-
-- [ ] Deep-work metrics
-- [ ] Weekly/monthly aggregation as appropriate
-
-### Physical mart
-
-- [ ] Define initial metrics
-- [ ] Build first analytical dataset if sufficient data exists
-
-### Social mart
-
-- [ ] Define initial metrics
-- [ ] Build first analytical dataset if sufficient data exists
+- [ ] Confirm finance metric definitions in `docs/metrics.md` (savings rate annual, capital growth current month, in vs out last 12 months)
+- [ ] `mart.finance_monthly_cashflow`
+- [ ] `mart.finance_savings_rate` (incl. rolling rate shift as defined in the metrics notes)
+- [ ] `mart.finance_capital_growth`
+- [ ] `mart.finance_capital_allocation`
+- [ ] `mart.finance_expenses`
+- [ ] RUB conversion of snapshots in the mart (triangulated via `rate_to_usd`)
+- [ ] Verify mart numbers against v1 dashboard values
+- [ ] Document finance marts in the data dictionary
 
 ### Deliverable
 
-A `mart` layer containing dashboard-ready datasets.
-
-The amount of data in each area does not need to be equal. The architecture can be ready before enough historical data exists.
+A finance `mart` layer whose numbers match v1 and are ready for Tableau.
 
 ---
 
-# Phase 6 — Docker
+# Phase 6 — Mental pillar (deep work)
 ## Weeks 13–14
+
+### Objectives
+
+Take the deep-work data from raw files to a mart, using the pillar pattern. This is the pillar with the most real data and proves the pipeline works beyond finance.
+
+### Metrics (from `docs/metrics.md`)
+
+- Deep work: annual average hours / week
+- Active days: annual average days / week
+- Active day: annual average hours / active day
+- All with MoM change
+
+### Tasks
+
+- [ ] Define source format (date or day, minutes, category `DE` / `English`, placeholder for zero days)
+- [ ] Convert `mental_2026-06.xlsx` to CSV so all files share one format
+- [ ] Define and document business rules (valid categories, minutes ≥ 0, how zero days are represented)
+- [ ] RAW ingestion: `src/ingestion/mental.py` with hash + `ctl` tracking
+- [ ] STG: `stg.deep_work`, category lookup, validation SQL, load SQL
+- [ ] DWH: `dwh.fact_deep_work` (grain: one row = one category's minutes on one day), `dwh.dim_mental_category`
+- [ ] DWH consistency check
+- [ ] `mart.mental_deep_work` (weekly and monthly aggregation, active-day logic)
+- [ ] Tests for week/active-day logic
+- [ ] Document in data dictionary and business rules
+
+### Deliverable
+
+`mart.mental_deep_work` produced by the same RAW → STG → DWH → MART flow as finance.
+
+---
+
+# Phase 7 — Social and physical pillars
+## Weeks 15–16
+
+### Objectives
+
+Build the remaining two pillars with the same pattern. Real history is short, so these use real data where it exists plus synthetic data to fill the gaps (see policy below).
+
+### Social metrics (from `docs/metrics.md`)
+
+- Family: annual average / month
+- Friends: annual average / month
+- Others: annual average / month
+- All with MoM change
+
+### Physical metrics (from `docs/metrics.md`)
+
+- Gym: annual average / month
+- Steps: annual average / day
+- Weight: last month average
+- All with MoM change
+
+### Social tasks
+
+- [ ] Define source format from `social_2026-06.csv` (what one row means, valid categories)
+- [ ] Business rules and validation checks
+- [ ] RAW → STG → DWH (`dwh.fact_social`, category dimension)
+- [ ] `mart.social_contacts`
+- [ ] Tests and documentation
+
+### Physical tasks
+
+- [ ] Inspect `Health data file.csv/.xlsx` and decide how it maps to a clean monthly format (one source per metric: gym, steps, weight)
+- [ ] Decide whether steps/weight need a different ingestion approach than monthly CSV
+- [ ] Business rules and validation checks (steps ≥ 0, weight in plausible range, etc.)
+- [ ] RAW → STG → DWH (`dwh.fact_physical` or one fact per metric, with grain documented)
+- [ ] `mart.physical_health`
+- [ ] Tests and documentation
+
+### Synthetic data policy
+
+- [ ] Generate synthetic data only where real history is insufficient (script in `scripts/`, output in a separate, clearly named folder)
+- [ ] Mark synthetic data clearly (folder name, README note, no mixing into real files)
+- [ ] Never present synthetic numbers as real in screenshots or on LinkedIn without saying so
+- [ ] Keep real data collection going so synthetic rows can be replaced over time
+
+### Deliverable
+
+All four pillars have a path from source to `mart`, even if some pillars hold limited or partly synthetic data.
+
+---
+
+# Phase 8 — Docker
+## Weeks 17–18
 
 ### Objectives
 
@@ -233,17 +330,17 @@ A new user can clone the repository and start the project with documented Docker
 
 ---
 
-# Phase 7 — Airflow orchestration
-## Weeks 15–16
+# Phase 9 — Airflow orchestration
+## Weeks 19–20
 
 ### Objectives
 
-Turn the separate ingestion and SQL steps into an orchestrated pipeline.
+Turn the separate ingestion and SQL steps into an orchestrated pipeline covering every pillar.
 
 ### Target DAG
 
 ```text
-CSV / API
+CSV / API (finance, mental, social, physical)
     ↓
 RAW ingestion
     ↓
@@ -258,13 +355,13 @@ MART refresh
 
 - [ ] Set up Airflow
 - [ ] Create first DAG
-- [ ] Add ingestion tasks
+- [ ] Add ingestion tasks (one task group per pillar)
 - [ ] Add STG tasks
 - [ ] Add validation tasks
 - [ ] Add DWH tasks
 - [ ] Add MART tasks
 - [ ] Define task dependencies
-- [ ] Handle task failures
+- [ ] Handle task failures (a failed pillar should not block the others)
 - [ ] Test reruns
 - [ ] Test corrected CSV reprocessing
 - [ ] Document DAG
@@ -275,8 +372,8 @@ A reproducible, scheduled/orchestrated end-to-end pipeline.
 
 ---
 
-# Phase 8 — Tableau + GitHub Actions
-## Week 17
+# Phase 10 — Tableau + GitHub Actions
+## Week 21
 
 ### Objectives
 
@@ -286,8 +383,9 @@ Connect the final analytical layer to the dashboard and automate code checks.
 
 - [ ] Connect Tableau to MART
 - [ ] Rebuild financial dashboard using v2 data
-- [ ] Add mental-health/deep-work dashboard elements
-- [ ] Add other areas when data is sufficient
+- [ ] Add mental-health/deep-work dashboard
+- [ ] Add social-health dashboard
+- [ ] Add physical-health dashboard
 - [ ] Verify metric definitions against `docs/metrics.md`
 
 ### GitHub Actions
@@ -300,12 +398,12 @@ Connect the final analytical layer to the dashboard and automate code checks.
 
 ### Deliverable
 
-A working dashboard backed by the v2 pipeline plus automated CI checks.
+A working four-pillar dashboard backed by the v2 pipeline plus automated CI checks.
 
 ---
 
-# Phase 9 — Finalisation and portfolio presentation
-## Weeks 18–19
+# Phase 11 — Finalisation and portfolio presentation
+## Weeks 22–23
 
 ### Objectives
 
@@ -317,7 +415,7 @@ Make the project understandable to someone seeing it for the first time.
 - [ ] Clean SQL
 - [ ] Review naming conventions
 - [ ] Review database structure
-- [ ] Review tests
+- [ ] Review tests (add SQL-level tests if time allows)
 - [ ] Review Docker setup
 - [ ] Review Airflow DAG
 - [ ] Review Tableau dashboard
@@ -343,27 +441,27 @@ A complete, documented, public-facing Data Engineering portfolio project.
 # Final Target Architecture
 
 ```text
-                    CSV              API
-                     │                │
-                     └───────┬────────┘
-                             ↓
-                            RAW
-                             ↓
-                   validation / transform
-                             ↓
-                            STG
-                             ↓
-                            DWH
-                             ↓
-                           MART
-                             ↓
-                          Tableau
+        CSV (finance, mental, social, physical)      API (FX)
+                     │                                 │
+                     └───────────────┬─────────────────┘
+                                     ↓
+                                    RAW
+                                     ↓
+                           validation / transform
+                                     ↓
+                                    STG
+                                     ↓
+                                    DWH
+                                     ↓
+                                    MART
+                                     ↓
+                                  Tableau
 
 
                     ┌──────────────┐
                     │     CTL      │
                     │ file_runs    │
-                    │ validation  │
+                    │ validation   │
                     │   errors     │
                     └──────────────┘
 
@@ -376,6 +474,12 @@ Database: PostgreSQL
 
 ---
 
+# Timeline note
+
+Weeks above are relative to the 19 August start. With the plan revision on 15 October, the target is to finish by the end of 2026, which leaves roughly 11 weeks. The schedule is tight. If it slips, follow the priority rule below instead of cutting quality in the early phases.
+
+---
+
 # Priority Rule
 
 The project should prioritise **understanding and correctness over the number of technologies used**.
@@ -385,12 +489,14 @@ If time becomes limited, prioritise in this order:
 1. RAW / STG / DWH architecture
 2. Data quality
 3. Incremental/reliable ingestion
-4. Data marts
+4. Data marts (finance first, then mental, then social/physical)
 5. Docker
 6. Airflow
 7. Tableau integration
 8. GitHub Actions
 9. Additional technologies such as Spark
+
+If social/physical cannot be fully built in time, keep a minimal version (source format, RAW → STG → DWH, one mart) and document the rest as designed-but-not-built rather than leaving them out of the architecture.
 
 Apache Spark is **not required** for this project. The dataset is personal-scale, so PostgreSQL + Python + SQL is sufficient.
 
@@ -405,7 +511,9 @@ The project is considered complete when:
 - [ ] RAW data is preserved as received
 - [ ] STG contains validated/standardised data
 - [ ] DWH contains facts and dimensions
-- [ ] MART contains dashboard-ready datasets
+- [ ] MART contains dashboard-ready datasets for all four pillars
+- [ ] Every metric in `docs/metrics.md` is produced by a mart
+- [ ] Synthetic data (if used) is clearly labelled
 - [ ] Invalid data is detected and reported
 - [ ] Corrected source files can be safely reprocessed
 - [ ] Airflow orchestrates the pipeline
