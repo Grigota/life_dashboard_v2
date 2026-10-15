@@ -150,20 +150,20 @@ Replace the current analytical views/tables with a reusable dimensional model.
 
 ### Tasks
 
-- [ ] Design dimensions
-- [ ] Create `dwh.dim_date`
-- [ ] Create `dwh.dim_currency`
-- [ ] Create transaction category dimension
-- [ ] Create capital category dimension
-- [ ] Design fact tables
-- [ ] Create `dwh.fact_transactions`
-- [ ] Create `dwh.fact_snapshots`
-- [ ] Create `dwh.fact_fx_rates`
-- [ ] Define grain for every fact table
-- [ ] Define primary/foreign keys
-- [ ] Load DWH from STG
-- [ ] Verify data consistency
-- [ ] Document the data model
+- [done] Design dimensions
+- [done] Create `dwh.dim_date`
+- [done] Create `dwh.dim_currency`
+- [done] Create transaction category dimension
+- [done] Create capital category dimension
+- [done] Design fact tables
+- [done] Create `dwh.fact_transactions`
+- [done] Create `dwh.fact_snapshots`
+- [done] Create `dwh.fact_fx_rates`
+- [done] Define grain for every fact table
+- [done] Define primary/foreign keys
+- [done] Load DWH from STG
+- [done] Verify data consistency
+- [done] Document the data model
 
 ### Deliverable
 
