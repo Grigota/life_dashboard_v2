@@ -43,5 +43,5 @@ def finish_run_failure(engine, run_id, error_message):
         conn.execute(query, {
             "run_id": run_id,
             "finished_at": datetime.now(),
-            "error_message": str(error_message)
+            "error_message": str(getattr(error_message, "orig", error_message)).strip()
         })
