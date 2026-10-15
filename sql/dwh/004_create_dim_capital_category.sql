@@ -11,4 +11,4 @@ ON CONFLICT (account) DO UPDATE
 SET capital_group = EXCLUDED.capital_group;
 
 -- Check: expect 11 rows
-SELECT * FROM dwh.dim_capital_category ORDER BY capital_category_id;
+-- SELECT * FROM dwh.dim_capital_category ORDER BY capital_category_id;

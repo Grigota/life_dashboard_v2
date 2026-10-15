@@ -12,4 +12,4 @@ ON CONFLICT (category) DO UPDATE
 SET flow_type = EXCLUDED.flow_type;
 
 -- Check: expect 10 rows (7 Expense, 3 Income)
-SELECT * FROM dwh.dim_transaction_category ORDER BY category_id;
+-- SELECT * FROM dwh.dim_transaction_category ORDER BY category_id;

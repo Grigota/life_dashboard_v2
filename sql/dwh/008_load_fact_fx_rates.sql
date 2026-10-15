@@ -13,12 +13,12 @@ LEFT JOIN dwh.dim_currency dc
 -- and the load fails loudly instead of dropping the row.
 
 -- Consistency checks (both should show identical numbers):
-SELECT COUNT(*), SUM(rate_to_usd) FROM stg.fx_rates;
-SELECT COUNT(*), SUM(rate_to_usd) FROM dwh.fact_fx_rates;
+-- SELECT COUNT(*), SUM(rate_to_usd) FROM stg.fx_rates;
+-- SELECT COUNT(*), SUM(rate_to_usd) FROM dwh.fact_fx_rates;
 --
 -- Sanity: every USD row should be exactly 1
-SELECT f.date_key, f.rate_to_usd
-FROM dwh.fact_fx_rates f
-JOIN dwh.dim_currency c USING (currency_id)
-WHERE c.currency_code = 'USD'
-ORDER BY date_key;
+-- SELECT f.date_key, f.rate_to_usd
+-- FROM dwh.fact_fx_rates f
+-- JOIN dwh.dim_currency c USING (currency_id)
+-- WHERE c.currency_code = 'USD'
+-- ORDER BY date_key;

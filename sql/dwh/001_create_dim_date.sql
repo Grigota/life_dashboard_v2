@@ -25,5 +25,4 @@ FROM generate_series('2025-01-01'::date, '2030-12-31'::date, INTERVAL '1 day') A
 ON CONFLICT (date_key) DO NOTHING;
 
 -- Check: expect 2191 rows (6 years, 2028 is a leap year)
--- 
-SELECT COUNT(*), MIN(date_key), MAX(date_key) FROM dwh.dim_date;
+-- SELECT COUNT(*), MIN(date_key), MAX(date_key) FROM dwh.dim_date;

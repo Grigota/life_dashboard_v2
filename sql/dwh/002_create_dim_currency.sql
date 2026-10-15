@@ -11,4 +11,4 @@ FROM stg.fx_rates
 ON CONFLICT (currency_code) DO NOTHING;
 
 -- Check: expect 4 (USD, EUR, RUB, AED) if the API returned every requested currency
-SELECT * FROM dwh.dim_currency ORDER BY currency_id;
+-- SELECT * FROM dwh.dim_currency ORDER BY currency_id;

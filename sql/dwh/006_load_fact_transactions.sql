@@ -15,12 +15,12 @@ LEFT JOIN dwh.dim_transaction_category dc
 -- which violates NOT NULL and fails loudly. An inner JOIN would drop the row silently.
 
 -- Consistency checks (both should show identical numbers):
-SELECT COUNT(*), SUM(amount) FROM stg.transactions;
-SELECT COUNT(*), SUM(amount) FROM dwh.fact_transactions;
+-- SELECT COUNT(*), SUM(amount) FROM stg.transactions;
+-- SELECT COUNT(*), SUM(amount) FROM dwh.fact_transactions;
 
 -- Per-category comparison (expect zero rows):
-SELECT clean_category, SUM(amount) FROM stg.transactions GROUP BY 1
-EXCEPT
-SELECT dc.category, SUM(f.amount)
-FROM dwh.fact_transactions f
-JOIN dwh.dim_transaction_category dc USING (category_id) GROUP BY 1;
+-- SELECT clean_category, SUM(amount) FROM stg.transactions GROUP BY 1
+-- EXCEPT
+-- SELECT dc.category, SUM(f.amount)
+-- FROM dwh.fact_transactions f
+-- JOIN dwh.dim_transaction_category dc USING (category_id) GROUP BY 1;
