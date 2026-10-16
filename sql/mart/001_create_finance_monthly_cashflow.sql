@@ -9,3 +9,5 @@ FROM dwh.fact_transactions f
 JOIN dwh.dim_date d ON d.date_key = f.date_key
 JOIN dwh.dim_transaction_category c USING (category_id)
 GROUP BY d.month_start;
+
+ALTER VIEW mart.finance_monthly_cashflow RENAME TO finance_cashflow_rub;
