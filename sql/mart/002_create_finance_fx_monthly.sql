@@ -4,9 +4,13 @@
 -- without their own rate (e.g. the current one) fall back to the previous rate.
 CREATE OR REPLACE VIEW mart.finance_fx_monthly AS
 WITH months AS (
-    SELECT month FROM mart.finance_cashflow_rub
+    SELECT d.month_start AS month
+    FROM dwh.fact_transactions f
+    JOIN dwh.dim_date d ON d.date_key = f.date_key
     UNION
-    SELECT month FROM mart.finance_snapshots_rub
+    SELECT d.month_start
+    FROM dwh.fact_snapshots s
+    JOIN dwh.dim_date d ON d.date_key = s.date_key
 ),
 rub AS (
     SELECT currency_id FROM dwh.dim_currency WHERE currency_code = 'RUB'
