@@ -1,0 +1,27 @@
+-- Grain: one row = one month x one display currency x one capital group.
+-- Shares are computed in RUB (the base currency of the snapshots). They are identical
+-- in every display currency because all groups are converted at the same monthly rate.
+CREATE OR REPLACE VIEW mart.finance_capital_allocation AS
+WITH by_group AS (
+    SELECT month, capital_group, SUM(amount_rub) AS capital_rub
+    FROM mart.finance_snapshots_rub
+    GROUP BY month, capital_group
+),
+shares AS (
+    SELECT
+        month,
+        capital_group,
+        capital_rub,
+        100.0 * capital_rub / NULLIF(SUM(capital_rub) OVER (PARTITION BY month), 0) AS share
+    FROM by_group
+)
+SELECT
+    sh.month,
+    fx.currency,
+    sh.capital_group,
+    ROUND(sh.capital_rub * fx.units_per_rub, 2) AS capital,
+    ROUND(sh.share, 2)                          AS share_pct,
+    ROUND(sh.share - LAG(sh.share) OVER (
+        PARTITION BY fx.currency, sh.capital_group ORDER BY sh.month), 2) AS share_change
+FROM shares sh
+JOIN mart.finance_fx_monthly fx USING (month);
