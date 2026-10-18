@@ -211,7 +211,7 @@ Turn the finance DWH into dashboard-ready datasets, and get the first complete d
 - [ ] `mart.finance_savings_rate` (incl. rolling rate shift as defined in the metrics notes)
 - [ ] `mart.finance_capital_growth`
 - [ ] `mart.finance_capital_allocation`
-- [ ] `mart.finance_expenses`
+- [ ] `mart.finance_expenses` (UPD: changed into `finance_transactions_by_category`)
 - [ ] RUB conversion of snapshots in the mart (triangulated via `rate_to_usd`)
 - [ ] Verify mart numbers against v1 dashboard values
 - [ ] Document finance marts in the data dictionary
