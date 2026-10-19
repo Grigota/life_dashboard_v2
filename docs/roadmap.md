@@ -206,15 +206,15 @@ Turn the finance DWH into dashboard-ready datasets, and get the first complete d
 
 ### Tasks
 
-- [ ] Confirm finance metric definitions in `docs/metrics.md` (savings rate annual, capital growth current month, in vs out last 12 months)
-- [ ] `mart.finance_monthly_cashflow`
-- [ ] `mart.finance_savings_rate` (incl. rolling rate shift as defined in the metrics notes)
-- [ ] `mart.finance_capital_growth`
-- [ ] `mart.finance_capital_allocation`
-- [ ] `mart.finance_expenses` (UPD: changed into `finance_transactions_by_category`)
-- [ ] RUB conversion of snapshots in the mart (triangulated via `rate_to_usd`)
-- [ ] Verify mart numbers against v1 dashboard values
-- [ ] Document finance marts in the data dictionary
+- [done] Confirm finance metric definitions in `docs/metrics.md` (savings rate annual, capital growth current month, in vs out last 12 months)
+- [done] `mart.finance_monthly_cashflow`
+- [done] `mart.finance_savings_rate` (incl. rolling rate shift as defined in the metrics notes)
+- [done] `mart.finance_capital_growth`
+- [done] `mart.finance_capital_allocation`
+- [done] `mart.finance_expenses` (UPD: changed into `finance_transactions_by_category`)
+- [done] RUB conversion of snapshots in the mart (triangulated via `rate_to_usd`)
+- [done] Verify mart numbers against v1 dashboard values
+- [done] Document finance marts in the data dictionary
 
 ### Deliverable
 

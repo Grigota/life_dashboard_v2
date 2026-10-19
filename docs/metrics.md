@@ -22,7 +22,7 @@ Active days: 5.2/week +-MoM
 Active day: 2.2h/day +-MoM
 
 KPI instructions:
-Savings rate - annual
+Savings rate - trailing 12 months
 Capital growth - current month
 In vs Out - last 12 months
 Family - annual average / month

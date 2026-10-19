@@ -48,8 +48,7 @@
 │   │       ├── transactions_2026-06.csv
 │   │       ├── transactions_2026-07.csv
 │   │       ├── transactions_2026-08.csv
-│   │       ├── transactions_2026-09.csv
-│   │       └── transactions_2026-10.csv
+│   │       └── transactions_2026-09.csv
 │   ├── mental
 │   │   ├── .DS_Store
 │   │   ├── mental_2026-06.xlsx
@@ -97,7 +96,14 @@
 │   │   ├── 010_load_fact_snapshots.sql
 │   │   └── 011_verify_dwh.sql
 │   ├── mart
-│   │   └── .gitkeep
+│   │   ├── .gitkeep
+│   │   ├── 001_create_finance_snapshots_rub.sql
+│   │   ├── 002_create_finance_fx_monthly.sql
+│   │   ├── 003_create_finance_monthly_cashflow.sql
+│   │   ├── 004_create_finance_savings_rate.sql
+│   │   ├── 005_create_finance_capital_growth.sql
+│   │   ├── 006_create_finance_capital_allocation.sql
+│   │   └── 007_create_finance_transactions_by_category.sql
 │   └── stg
 │       ├── .gitkeep
 │       ├── 001_create_transactions_category_lookup.sql
@@ -130,6 +136,7 @@
 │       ├── snapshots.py
 │       └── transactions.py
 └── tests
+    ├── .DS_Store
     ├── .gitkeep
     ├── ingestion
     │   ├── __init__.py
@@ -138,4 +145,4 @@
         ├── __init__.py
         └── test_transactions.py
 
-25 directories, 114 files
+25 directories, 121 files
