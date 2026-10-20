@@ -23,3 +23,11 @@ out and later repaid, or a refund. These are not data errors and are not
 rejected or corrected. Expense totals are therefore computed as a net sum
 (SUM of signed amounts, then ABS), so a repayment reduces that category's
 expense instead of counting as income.
+
+# mental (deep work)
+Source rows are sessions (day, amount in minutes, category), not daily totals.
+Valid categories: DE, English, Other (matched case-insensitively, trimmed).
+All categories count as deep work. amount must be > 0 (invalid → whole file rejected).
+Zero days are not stored. They are derived in the mart from dwh.dim_date: any date
+in the tracked period with no rows is a zero day. The tracked period starts at the
+first day with data and ends at the last day with a row in the latest file.
