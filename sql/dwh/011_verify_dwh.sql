@@ -38,4 +38,23 @@ UNION ALL
 SELECT 'income_not_positive', f.date_key || ' / ' || c.category || ' / ' || f.amount
 FROM dwh.fact_transactions f
 JOIN dwh.dim_transaction_category c USING (category_id)
-WHERE c.flow_type = 'Income' AND f.amount <= 0;
+WHERE c.flow_type = 'Income' AND f.amount <= 0
+-- 5. Deep work: row counts, total minutes and per-category minutes, STG vs DWH
+UNION ALL
+SELECT 'deep_work_count_mismatch',
+       (SELECT COUNT(*) FROM stg.mental) || ' in STG vs '
+    || (SELECT COUNT(*) FROM dwh.fact_deep_work) || ' in DWH'
+WHERE (SELECT COUNT(*) FROM stg.mental) <> (SELECT COUNT(*) FROM dwh.fact_deep_work)
+UNION ALL
+SELECT 'deep_work_minutes_mismatch',
+       (SELECT COALESCE(SUM(amount), 0) FROM stg.mental) || ' in STG vs '
+    || (SELECT COALESCE(SUM(minutes), 0) FROM dwh.fact_deep_work) || ' in DWH'
+WHERE (SELECT COALESCE(SUM(amount), 0) FROM stg.mental) <> (SELECT COALESCE(SUM(minutes), 0) FROM dwh.fact_deep_work)
+UNION ALL
+SELECT 'deep_work_category_minutes_mismatch', COALESCE(s.category, d.category)
+FROM (SELECT clean_category AS category, SUM(amount) AS minutes FROM stg.mental GROUP BY 1) s
+FULL JOIN (SELECT c.category, SUM(f.minutes) AS minutes
+           FROM dwh.fact_deep_work f
+           JOIN dwh.dim_mental_category c USING (mental_category_id) GROUP BY 1) d
+    ON d.category = s.category
+WHERE s.minutes IS DISTINCT FROM d.minutes;
