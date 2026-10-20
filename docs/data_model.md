@@ -97,3 +97,9 @@ erDiagram
 - **Positive expense amounts are valid** (e.g. lent money that is repaid). Expense totals
   are net sums, so they reduce the category's expense.
 - **Verification:** `sql/dwh/011_verify_dwh.sql` returns rows only when something is wrong.
+
+dim_date ||--o{ fact_deep_work : "date_key"
+dim_mental_category ||--o{ fact_deep_work : "mental_category_id"
+
+dim_mental_category { int mental_category_id PK  text category UK }
+fact_deep_work { int deep_work_id PK  date date_key FK  int mental_category_id FK  numeric minutes }

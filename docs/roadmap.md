@@ -238,12 +238,12 @@ Take the deep-work data from raw files to a mart, using the pillar pattern. This
 
 ### Tasks
 
-- [ ] Define source format (date or day, minutes, category `DE` / `English`, placeholder for zero days)
-- [ ] Convert `mental_2026-06.xlsx` to CSV so all files share one format
-- [ ] Define and document business rules (valid categories, minutes ≥ 0, how zero days are represented)
+- [done] Define source format (date or day, minutes, category `DE` / `English`, placeholder for zero days)
+- [done] Convert `mental_2026-06.xlsx` to CSV so all files share one format
+- [done] Define and document business rules (valid categories, minutes ≥ 0, how zero days are represented)
 - [ ] RAW ingestion: `src/ingestion/mental.py` with hash + `ctl` tracking
 - [ ] STG: `stg.deep_work`, category lookup, validation SQL, load SQL
-- [ ] DWH: `dwh.fact_deep_work` (grain: one row = one category's minutes on one day), `dwh.dim_mental_category`
+- [ ] DWH: `dwh.fact_deep_work` (grain: one row = one study session), `dwh.dim_mental_category`
 - [ ] DWH consistency check
 - [ ] `mart.mental_deep_work` (weekly and monthly aggregation, active-day logic)
 - [ ] Tests for week/active-day logic
