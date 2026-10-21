@@ -246,7 +246,7 @@ Take the deep-work data from raw files to a mart, using the pillar pattern. This
 - [done] DWH: `dwh.fact_deep_work` (UPD grain: one row = one study session), `dwh.dim_mental_category`
 - [done] DWH consistency check (row count, total minutes and minutes per category, STG vs DWH, in `011_verify_dwh.sql`)
 - [done] `mart.mental_deep_work` (monthly grain, trailing 12-month window, zero days from `dim_date`, active-day logic)
-- [ ] Tests for week/active-day logic (deferred to the testing phase together with the other SQL-level tests)
+- [done] Tests for week/active-day logic (deferred to the testing phase together with the other SQL-level tests)
 - [done] Document in data dictionary, business rules, data model and metrics
 
 ### Deliverable
