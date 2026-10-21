@@ -75,6 +75,7 @@
 │   ├── 002_init_ctl.sql
 │   ├── 003_add_snapshot_currency.sql
 │   ├── 004_add_ctl_foreign_keys.sql
+│   ├── 005_init_raw_mental.sql
 │   ├── dwh
 │   │   ├── .gitkeep
 │   │   ├── 001_create_dim_date.sql
@@ -87,7 +88,10 @@
 │   │   ├── 008_load_fact_fx_rates.sql
 │   │   ├── 009_create_fact_snapshots.sql
 │   │   ├── 010_load_fact_snapshots.sql
-│   │   └── 011_verify_dwh.sql
+│   │   ├── 011_verify_dwh.sql
+│   │   ├── 012_create_dim_mental_category.sql
+│   │   ├── 013_create_fact_deep_work.sql
+│   │   └── 014_load_fact_deep_work.sql
 │   ├── mart
 │   │   ├── .gitkeep
 │   │   ├── 001_create_finance_snapshots_rub.sql
@@ -96,7 +100,8 @@
 │   │   ├── 004_create_finance_savings_rate.sql
 │   │   ├── 005_create_finance_capital_growth.sql
 │   │   ├── 006_create_finance_capital_allocation.sql
-│   │   └── 007_create_finance_transactions_by_category.sql
+│   │   ├── 007_create_finance_transactions_by_category.sql
+│   │   └── 008_create_mental_deep_work.sql
 │   └── stg
 │       ├── .gitkeep
 │       ├── 001_create_transactions_category_lookup.sql
@@ -109,7 +114,11 @@
 │       ├── 008_validate_fx_rates.sql
 │       ├── 009_load_fx_rates.sql
 │       ├── 010_validate_snapshots.sql
-│       └── 011_load_snapshots.sql
+│       ├── 011_load_snapshots.sql
+│       ├── 012_create_mental_category_lookup.sql
+│       ├── 013_create_mental.sql
+│       ├── 014_validate_mental.sql
+│       └── 015_load_mental.sql
 ├── src
 │   ├── .DS_Store
 │   ├── __init__.py
@@ -121,11 +130,13 @@
 │   ├── ingestion
 │   │   ├── __init__.py
 │   │   ├── fx_rates.py
+│   │   ├── mental.py
 │   │   ├── snapshots.py
 │   │   └── transactions.py
 │   └── staging
 │       ├── __init__.py
 │       ├── fx_rates.py
+│       ├── mental.py
 │       ├── snapshots.py
 │       └── transactions.py
 └── tests
@@ -138,4 +149,4 @@
         ├── __init__.py
         └── test_transactions.py
 
-24 directories, 115 files
+24 directories, 126 files
