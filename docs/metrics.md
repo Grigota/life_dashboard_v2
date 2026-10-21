@@ -31,6 +31,21 @@ Others - annual average / month
 Gym - annual average / month
 Steps - annual average / day
 Weight - last month average
-Deep work - annual average / week
-Active days - annual average / week
-Active day - annual average / active day
+Deep work - trailing 12 months, average hours / week
+Active days - trailing 12 months, average active days / week
+Active day - trailing 12 months, average hours / active day
+
+Mental health definitions (mart.mental_deep_work):
+- Deep work = all deliberate study sessions, categories DE, English and Other.
+- Tracked period = from the first day with data to the last day with a row in the latest file.
+- Zero day = a date inside the tracked period with no session. Zero days are not stored;
+  the mart derives them from dwh.dim_date.
+- Active day = a date with total minutes > 0.
+- Window = the trailing 12 months ending in the reported month. Until 12 months of data
+  exist, the window starts at the first tracked day. Averages divide by the days actually
+  in the window (window_days), never by a fixed 52 weeks.
+- Deep work h/week = window minutes / 60 / (window_days / 7)
+- Active days / week = window active days / (window_days / 7)
+- Active day h/day = window minutes / 60 / window active days (ratio of sums)
+- MoM change = this month's trailing value minus last month's trailing value
+  (same approach as the savings rate shift).

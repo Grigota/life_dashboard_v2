@@ -1,8 +1,8 @@
 # DWH data model
 
-The `dwh` schema holds the reusable analytical model: four dimensions and three fact
-tables. Dashboard-specific logic (savings rate, capital growth, RUB conversion) lives in
-`mart`, not here.
+The `dwh` schema holds the reusable analytical model: five dimensions and four fact
+tables. Dashboard-specific logic (savings rate, capital growth, RUB conversion, deep work
+averages and zero days) lives in `mart`, not here.
 
 ## ER diagram
 
@@ -15,6 +15,8 @@ erDiagram
     dim_capital_category ||--o{ fact_snapshots : "capital_category_id"
     dim_currency ||--o{ fact_snapshots : "currency_id"
     dim_currency ||--o{ fact_fx_rates : "currency_id"
+    dim_date ||--o{ fact_deep_work : "date_key"
+    dim_mental_category ||--o{ fact_deep_work : "mental_category_id"
 
     dim_date {
         date date_key PK
@@ -40,6 +42,10 @@ erDiagram
         text account UK
         text capital_group
     }
+    dim_mental_category {
+        int mental_category_id PK
+        text category UK
+    }
     fact_transactions {
         int transaction_id PK
         date date_key FK
@@ -59,6 +65,12 @@ erDiagram
         int currency_id FK
         numeric rate_to_usd
     }
+    fact_deep_work {
+        int deep_work_id PK
+        date date_key FK
+        int mental_category_id FK
+        numeric minutes
+    }
 ```
 
 ## Grain
@@ -68,6 +80,7 @@ erDiagram
 | `fact_transactions` | one financial transaction |
 | `fact_snapshots` | one account balance, in one currency, on one snapshot date |
 | `fact_fx_rates` | one FX-rate observation for one currency on one date |
+| `fact_deep_work` | one study session (one source row) |
 
 ## Keys and constraints
 
@@ -77,9 +90,11 @@ erDiagram
 | `dim_currency` | `currency_id` | none | `UNIQUE (currency_code)` |
 | `dim_transaction_category` | `category_id` | none | `UNIQUE (category)`, `flow_type IN ('Income', 'Expense')` |
 | `dim_capital_category` | `capital_category_id` | none | `UNIQUE (account)` |
+| `dim_mental_category` | `mental_category_id` | none | `UNIQUE (category)` |
 | `fact_transactions` | `transaction_id` | `date_key` → `dim_date`, `category_id` → `dim_transaction_category` | none (identical transactions are legitimate) |
 | `fact_snapshots` | `snapshot_id` | `date_key` → `dim_date`, `capital_category_id` → `dim_capital_category`, `currency_id` → `dim_currency` | `UNIQUE (date_key, capital_category_id, currency_id)`, `amount >= 0` |
 | `fact_fx_rates` | `fx_rate_id` | `date_key` → `dim_date`, `currency_id` → `dim_currency` | `UNIQUE (date_key, currency_id)`, `rate_to_usd > 0` |
+| `fact_deep_work` | `deep_work_id` | `date_key` → `dim_date`, `mental_category_id` → `dim_mental_category` | `minutes > 0`; no unique constraint (several sessions can share a date and category) |
 
 ## Design notes
 
@@ -96,10 +111,6 @@ erDiagram
   same date.
 - **Positive expense amounts are valid** (e.g. lent money that is repaid). Expense totals
   are net sums, so they reduce the category's expense.
+- **Zero days are not stored:** `fact_deep_work` holds only real sessions. The mart
+  derives zero days from `dim_date` for every date in the tracked period with no session.
 - **Verification:** `sql/dwh/011_verify_dwh.sql` returns rows only when something is wrong.
-
-dim_date ||--o{ fact_deep_work : "date_key"
-dim_mental_category ||--o{ fact_deep_work : "mental_category_id"
-
-dim_mental_category { int mental_category_id PK  text category UK }
-fact_deep_work { int deep_work_id PK  date date_key FK  int mental_category_id FK  numeric minutes }

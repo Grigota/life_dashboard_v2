@@ -231,23 +231,23 @@ Take the deep-work data from raw files to a mart, using the pillar pattern. This
 
 ### Metrics (from `docs/metrics.md`)
 
-- Deep work: annual average hours / week
-- Active days: annual average days / week
-- Active day: annual average hours / active day
-- All with MoM change
+- Deep work: trailing 12 months, average hours / week
+- Active days: trailing 12 months, average days / week
+- Active day: trailing 12 months, average hours / active day
+- All with MoM change (difference between this month's and last month's trailing value)
 
 ### Tasks
 
-- [done] Define source format (date or day, minutes, category `DE` / `English`, placeholder for zero days)
+- [done] Define source format (`day`, `amount` in minutes, `category` `DE` / `English` / `Other`; one row = one study session; zero days not recorded)
 - [done] Convert `mental_2026-06.xlsx` to CSV so all files share one format
-- [done] Define and document business rules (valid categories, minutes ≥ 0, how zero days are represented)
-- [ ] RAW ingestion: `src/ingestion/mental.py` with hash + `ctl` tracking
-- [ ] STG: `stg.deep_work`, category lookup, validation SQL, load SQL
-- [ ] DWH: `dwh.fact_deep_work` (grain: one row = one study session), `dwh.dim_mental_category`
-- [ ] DWH consistency check
-- [ ] `mart.mental_deep_work` (weekly and monthly aggregation, active-day logic)
-- [ ] Tests for week/active-day logic
-- [ ] Document in data dictionary and business rules
+- [done] Define and document business rules (valid categories, amount > 0, zero days derived in the mart, tracked period = first day with data → last day with a row)
+- [done] RAW ingestion: `raw.mental` + `src/ingestion/mental.py` with hash + `ctl` tracking
+- [done] STG: `stg.mental`, `stg.mental_category_lookup`, validation SQL, load SQL (UPD: named `stg.mental` instead of `stg.deep_work`)
+- [done] DWH: `dwh.fact_deep_work` (UPD grain: one row = one study session), `dwh.dim_mental_category`
+- [done] DWH consistency check (row count, total minutes and minutes per category, STG vs DWH, in `011_verify_dwh.sql`)
+- [done] `mart.mental_deep_work` (monthly grain, trailing 12-month window, zero days from `dim_date`, active-day logic)
+- [ ] Tests for week/active-day logic (deferred to the testing phase together with the other SQL-level tests)
+- [done] Document in data dictionary, business rules, data model and metrics
 
 ### Deliverable
 
