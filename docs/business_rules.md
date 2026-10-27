@@ -31,3 +31,14 @@ All categories count as deep work. amount must be > 0 (invalid → whole file re
 Zero days are not stored. They are derived in the mart from dwh.dim_date: any date
 in the tracked period with no rows is a zero day. The tracked period starts at the
 first day with data and ends at the last day with a row in the latest file.
+
+# social (interactions)
+Source rows are social interactions (day, category), in person or by phone.
+One row = one interaction. There is no amount column.
+Valid categories: Family, Friends, Other (matched case-insensitively, trimmed).
+Unknown category or invalid day → whole file rejected.
+Tracking starts in September 2026. social_2026-06.csv is kept in data/social/archive/
+and not loaded, because July and August were not tracked and would count as zero.
+Tracked period = first day of the first file's month → last day of the latest file's month.
+Interactions are sparse, so ending at the last interaction (the deep-work rule) would
+inflate the average. A file is added only once its month is complete.
