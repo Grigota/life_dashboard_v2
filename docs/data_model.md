@@ -1,7 +1,6 @@
 # DWH data model
 
-The `dwh` schema holds the reusable analytical model: five dimensions and four fact
-tables. Dashboard-specific logic (savings rate, capital growth, RUB conversion, deep work
+The `dwh` schema holds the reusable analytical model: six dimensions and five fact tables. Dashboard-specific logic (savings rate, capital growth, RUB conversion, deep work
 averages and zero days) lives in `mart`, not here.
 
 ## ER diagram
@@ -17,6 +16,8 @@ erDiagram
     dim_currency ||--o{ fact_fx_rates : "currency_id"
     dim_date ||--o{ fact_deep_work : "date_key"
     dim_mental_category ||--o{ fact_deep_work : "mental_category_id"
+    dim_date ||--o{ fact_social_interactions : "date_key"
+    dim_social_category ||--o{ fact_social_interactions : "social_category_id"
 
     dim_date {
         date date_key PK
@@ -46,6 +47,10 @@ erDiagram
         int mental_category_id PK
         text category UK
     }
+    dim_social_category {
+        int social_category_id PK
+        text category UK
+    }    
     fact_transactions {
         int transaction_id PK
         date date_key FK
@@ -71,6 +76,11 @@ erDiagram
         int mental_category_id FK
         numeric minutes
     }
+    fact_social_interactions {
+        int interaction_id PK
+        date date_key FK
+        int social_category_id FK
+    }
 ```
 
 ## Grain
@@ -81,6 +91,7 @@ erDiagram
 | `fact_snapshots` | one account balance, in one currency, on one snapshot date |
 | `fact_fx_rates` | one FX-rate observation for one currency on one date |
 | `fact_deep_work` | one study session (one source row) |
+| `fact_social_interactions` | one social interaction (one source row) |
 
 ## Keys and constraints
 
@@ -91,10 +102,12 @@ erDiagram
 | `dim_transaction_category` | `category_id` | none | `UNIQUE (category)`, `flow_type IN ('Income', 'Expense')` |
 | `dim_capital_category` | `capital_category_id` | none | `UNIQUE (account)` |
 | `dim_mental_category` | `mental_category_id` | none | `UNIQUE (category)` |
+| `dim_social_category` | `social_category_id` | none | `UNIQUE (category)` |
 | `fact_transactions` | `transaction_id` | `date_key` → `dim_date`, `category_id` → `dim_transaction_category` | none (identical transactions are legitimate) |
 | `fact_snapshots` | `snapshot_id` | `date_key` → `dim_date`, `capital_category_id` → `dim_capital_category`, `currency_id` → `dim_currency` | `UNIQUE (date_key, capital_category_id, currency_id)`, `amount >= 0` |
 | `fact_fx_rates` | `fx_rate_id` | `date_key` → `dim_date`, `currency_id` → `dim_currency` | `UNIQUE (date_key, currency_id)`, `rate_to_usd > 0` |
 | `fact_deep_work` | `deep_work_id` | `date_key` → `dim_date`, `mental_category_id` → `dim_mental_category` | `minutes > 0`; no unique constraint (several sessions can share a date and category) |
+| `fact_social_interactions` | `interaction_id` | `date_key` → `dim_date`, `social_category_id` → `dim_social_category` | none (several interactions can share a date and category) |
 
 ## Design notes
 
@@ -114,3 +127,6 @@ erDiagram
 - **Zero days are not stored:** `fact_deep_work` holds only real sessions. The mart
   derives zero days from `dim_date` for every date in the tracked period with no session.
 - **Verification:** `sql/dwh/011_verify_dwh.sql` returns rows only when something is wrong.
+- **Factless fact:** `fact_social_interactions` has no measure column. One row is one
+  interaction, and the mart counts rows. Days without interactions are not stored; the
+  mart derives them from `dim_date`, using whole months as the tracked period.

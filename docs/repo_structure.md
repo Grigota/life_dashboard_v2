@@ -93,7 +93,10 @@
 │   │   ├── 011_verify_dwh.sql
 │   │   ├── 012_create_dim_mental_category.sql
 │   │   ├── 013_create_fact_deep_work.sql
-│   │   └── 014_load_fact_deep_work.sql
+│   │   ├── 014_load_fact_deep_work.sql
+│   │   ├── 015_create_dim_social_category.sql
+│   │   ├── 016_create_fact_social_interactions.sql
+│   │   └── 017_load_fact_social_interactions.sql
 │   ├── mart
 │   │   ├── .gitkeep
 │   │   ├── 001_create_finance_snapshots_rub.sql
@@ -103,7 +106,8 @@
 │   │   ├── 005_create_finance_capital_growth.sql
 │   │   ├── 006_create_finance_capital_allocation.sql
 │   │   ├── 007_create_finance_transactions_by_category.sql
-│   │   └── 008_create_mental_deep_work.sql
+│   │   ├── 008_create_mental_deep_work.sql
+│   │   └── 009_create_social_interactions.sql
 │   └── stg
 │       ├── .gitkeep
 │       ├── 001_create_transactions_category_lookup.sql
@@ -159,11 +163,12 @@
     │   └── ingestion_test_transactions.py
     ├── mart
     │   ├── __init__.py
-    │   └── mart_test_mental_deep_work.py
+    │   ├── mart_test_mental_deep_work.py
+    │   └── mart_test_social_interactions.py
     └── staging
         ├── __init__.py
         ├── staging_test_mental.py
         ├── staging_test_social.py
         └── staging_test_transactions.py
 
-26 directories, 141 files
+26 directories, 146 files

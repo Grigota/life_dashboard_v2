@@ -264,9 +264,9 @@ Build the remaining two pillars with the same pattern. Real history is short, so
 
 ### Social metrics (from `docs/metrics.md`)
 
-- Family: annual average / month
-- Friends: annual average / month
-- Others: annual average / month
+- Family: trailing 12 months, average interactions / month
+- Friends: trailing 12 months, average interactions / month
+- Others: trailing 12 months, average interactions / month
 - All with MoM change
 
 ### Physical metrics (from `docs/metrics.md`)
@@ -278,11 +278,11 @@ Build the remaining two pillars with the same pattern. Real history is short, so
 
 ### Social tasks
 
-- [ ] Define source format from `social_2026-06.csv` (what one row means, valid categories)
-- [ ] Business rules and validation checks
-- [ ] RAW → STG → DWH (`dwh.fact_social`, category dimension)
-- [ ] `mart.social_contacts`
-- [ ] Tests and documentation
+- [done] Define source format from `social_2026-06.csv` (what one row means, valid categories)
+- [done] Business rules and validation checks
+- [done] RAW → STG → DWH (`dwh.fact_social`, category dimension)
+- [done] `mart.social_contacts`
+- [done] Tests and documentation
 
 ### Physical tasks
 

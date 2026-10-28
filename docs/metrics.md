@@ -25,9 +25,9 @@ KPI instructions:
 Savings rate - trailing 12 months
 Capital growth - current month
 In vs Out - last 12 months
-Family - annual average / month
-Friends - annual average / month
-Others - annual average / month
+Family - trailing 12 months, average interactions / month
+Friends - trailing 12 months, average interactions / month
+Others - trailing 12 months, average interactions / month
 Gym - annual average / month
 Steps - annual average / day
 Weight - last month average
@@ -49,3 +49,16 @@ Mental health definitions (mart.mental_deep_work):
 - Active day h/day = window minutes / 60 / window active days (ratio of sums)
 - MoM change = this month's trailing value minus last month's trailing value
   (same approach as the savings rate shift).
+
+Social health definitions (mart.social_interactions):
+- Interaction = any social contact, in person or by phone. One source row = one interaction.
+- Categories: Family, Friends, Other. Each is measured separately.
+- Tracked period = whole months, from the first day of the first month with data to the
+  last day of the latest month with data. A month inside it without interactions counts
+  as zero. Tracking starts in September 2026 (July and August were not tracked).
+- Window = the trailing 12 months ending in the reported month. Until 12 months of data
+  exist, the window starts at the first tracked day. Averages divide by the days actually
+  in the window (window_days).
+- Interactions / month = window interactions / (window_days / 30.4375)
+  (30.4375 = 365.25 / 12, the average month length)
+- MoM change = this month's trailing value minus last month's trailing value.
