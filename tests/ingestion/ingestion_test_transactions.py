@@ -1,6 +1,6 @@
 import hashlib
 from unittest.mock import patch
-from src.ingestion.transactions import get_file_hash, needs_processing
+from src.ingestion.ingestion_transactions import get_file_hash, needs_processing
 
 
 def test_get_file_hash_matches_known_content(tmp_path):
@@ -20,19 +20,19 @@ def test_get_file_hash_differs_for_different_content(tmp_path):
     assert get_file_hash(str(file_a)) != get_file_hash(str(file_b))
 
 
-@patch("src.ingestion.transactions.get_last_successful_hash")
+@patch("src.ingestion.ingestion_transactions.get_last_successful_hash")
 def test_needs_processing_true_when_never_loaded(mock_get_hash):
     mock_get_hash.return_value = None
     assert needs_processing(engine=None, filename="x.csv", current_hash="abc123") is True
 
 
-@patch("src.ingestion.transactions.get_last_successful_hash")
+@patch("src.ingestion.ingestion_transactions.get_last_successful_hash")
 def test_needs_processing_false_when_hash_unchanged(mock_get_hash):
     mock_get_hash.return_value = "abc123"
     assert needs_processing(engine=None, filename="x.csv", current_hash="abc123") is False
 
 
-@patch("src.ingestion.transactions.get_last_successful_hash")
+@patch("src.ingestion.ingestion_transactions.get_last_successful_hash")
 def test_needs_processing_true_when_hash_changed(mock_get_hash):
     mock_get_hash.return_value = "old_hash"
     assert needs_processing(engine=None, filename="x.csv", current_hash="new_hash") is True

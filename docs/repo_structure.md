@@ -52,7 +52,8 @@
 │   │   └── Health data file.xlsx
 │   └── social
 │       ├── .DS_Store
-│       ├── social_2026-06.csv
+│       ├── archive
+│       │   └── social_2026-06.csv
 │       └── social_2026-09.csv
 ├── docker-compose.yml
 ├── docs
@@ -76,6 +77,7 @@
 │   ├── 003_add_snapshot_currency.sql
 │   ├── 004_add_ctl_foreign_keys.sql
 │   ├── 005_init_raw_mental.sql
+│   ├── 006_init_raw_social.sql
 │   ├── dwh
 │   │   ├── .gitkeep
 │   │   ├── 001_create_dim_date.sql
@@ -118,7 +120,11 @@
 │       ├── 012_create_mental_category_lookup.sql
 │       ├── 013_create_mental.sql
 │       ├── 014_validate_mental.sql
-│       └── 015_load_mental.sql
+│       ├── 015_load_mental.sql
+│       ├── 016_create_social_category_lookup.sql
+│       ├── 017_create_social.sql
+│       ├── 018_validate_social.sql
+│       └── 019_load_social.sql
 ├── src
 │   ├── .DS_Store
 │   ├── __init__.py
@@ -126,27 +132,38 @@
 │   ├── db.py
 │   ├── dwh
 │   │   ├── __init__.py
-│   │   └── load.py
+│   │   └── dwh_load.py
 │   ├── ingestion
+│   │   ├── .DS_Store
 │   │   ├── __init__.py
-│   │   ├── fx_rates.py
-│   │   ├── mental.py
-│   │   ├── snapshots.py
-│   │   └── transactions.py
+│   │   ├── ingestion_fx_rates.py
+│   │   ├── ingestion_mental.py
+│   │   ├── ingestion_snapshots.py
+│   │   ├── ingestion_social.py
+│   │   └── ingestion_transactions.py
 │   └── staging
 │       ├── __init__.py
-│       ├── fx_rates.py
-│       ├── mental.py
-│       ├── snapshots.py
-│       └── transactions.py
+│       ├── staging_fx_rates.py
+│       ├── staging_mental.py
+│       ├── staging_snapshots.py
+│       ├── staging_social.py
+│       └── staging_transactions.py
 └── tests
     ├── .DS_Store
     ├── .gitkeep
+    ├── conftest.py
     ├── ingestion
     │   ├── __init__.py
-    │   └── test_transactions.py
+    │   ├── ingestion_test_mental.py
+    │   ├── ingestion_test_social.py
+    │   └── ingestion_test_transactions.py
+    ├── mart
+    │   ├── __init__.py
+    │   └── mart_test_mental_deep_work.py
     └── staging
         ├── __init__.py
-        └── test_transactions.py
+        ├── staging_test_mental.py
+        ├── staging_test_social.py
+        └── staging_test_transactions.py
 
-24 directories, 126 files
+26 directories, 141 files

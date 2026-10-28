@@ -1,15 +1,15 @@
 from unittest.mock import patch
-from src.ingestion.mental import needs_processing, read_and_validate
+from src.ingestion.ingestion_mental import needs_processing, read_and_validate
 import pytest
 
 
-@patch("src.ingestion.mental.get_last_successful_hash")
+@patch("src.ingestion.ingestion_mental.get_last_successful_hash")
 def test_needs_processing_true_when_never_loaded(mock_get_hash):
     mock_get_hash.return_value = None
     assert needs_processing(engine=None, filename="x.csv", current_hash="abc") is True
 
 
-@patch("src.ingestion.mental.get_last_successful_hash")
+@patch("src.ingestion.ingestion_mental.get_last_successful_hash")
 def test_needs_processing_false_when_hash_unchanged(mock_get_hash):
     mock_get_hash.return_value = "abc"
     assert needs_processing(engine=None, filename="x.csv", current_hash="abc") is False
