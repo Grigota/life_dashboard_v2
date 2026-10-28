@@ -57,4 +57,18 @@ FULL JOIN (SELECT c.category, SUM(f.minutes) AS minutes
            FROM dwh.fact_deep_work f
            JOIN dwh.dim_mental_category c USING (mental_category_id) GROUP BY 1) d
     ON d.category = s.category
-WHERE s.minutes IS DISTINCT FROM d.minutes;
+WHERE s.minutes IS DISTINCT FROM d.minutes
+-- 6. Social: row counts and per-category counts, STG vs DWH
+UNION ALL
+SELECT 'social_count_mismatch',
+       (SELECT COUNT(*) FROM stg.social) || ' in STG vs '
+    || (SELECT COUNT(*) FROM dwh.fact_social_interactions) || ' in DWH'
+WHERE (SELECT COUNT(*) FROM stg.social) <> (SELECT COUNT(*) FROM dwh.fact_social_interactions)
+UNION ALL
+SELECT 'social_category_count_mismatch', COALESCE(s.category, d.category)
+FROM (SELECT clean_category AS category, COUNT(*) AS interactions FROM stg.social GROUP BY 1) s
+FULL JOIN (SELECT c.category, COUNT(*) AS interactions
+           FROM dwh.fact_social_interactions f
+           JOIN dwh.dim_social_category c USING (social_category_id) GROUP BY 1) d
+    ON d.category = s.category
+WHERE s.interactions IS DISTINCT FROM d.interactions;
