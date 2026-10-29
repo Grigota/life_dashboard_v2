@@ -71,4 +71,33 @@ FULL JOIN (SELECT c.category, COUNT(*) AS interactions
            FROM dwh.fact_social_interactions f
            JOIN dwh.dim_social_category c USING (social_category_id) GROUP BY 1) d
     ON d.category = s.category
-WHERE s.interactions IS DISTINCT FROM d.interactions;
+WHERE s.interactions IS DISTINCT FROM d.interactions
+-- 7. Physical: days and total steps, weigh-ins and total kg, gym sessions, STG vs DWH
+UNION ALL
+SELECT 'steps_days_mismatch',
+       (SELECT COUNT(DISTINCT step_date) FROM stg.steps) || ' days in STG vs '
+    || (SELECT COUNT(*) FROM dwh.fact_daily_steps) || ' in DWH'
+WHERE (SELECT COUNT(DISTINCT step_date) FROM stg.steps) <> (SELECT COUNT(*) FROM dwh.fact_daily_steps)
+UNION ALL
+SELECT 'steps_total_mismatch',
+       (SELECT COALESCE(SUM(steps), 0) FROM stg.steps) || ' in STG vs '
+    || (SELECT COALESCE(SUM(steps), 0) FROM dwh.fact_daily_steps) || ' in DWH'
+WHERE (SELECT COALESCE(SUM(steps), 0) FROM stg.steps) <> (SELECT COALESCE(SUM(steps), 0) FROM dwh.fact_daily_steps)
+UNION ALL
+SELECT 'weight_mismatch',
+       (SELECT COUNT(*) || ' / ' || COALESCE(SUM(weight_kg), 0) FROM stg.body_weight) || ' in STG vs '
+    || (SELECT COUNT(*) || ' / ' || COALESCE(SUM(weight_kg), 0) FROM dwh.fact_body_weight) || ' in DWH'
+WHERE (SELECT COUNT(*) FROM stg.body_weight) <> (SELECT COUNT(*) FROM dwh.fact_body_weight)
+   OR (SELECT COALESCE(SUM(weight_kg), 0) FROM stg.body_weight) <> (SELECT COALESCE(SUM(weight_kg), 0) FROM dwh.fact_body_weight)
+UNION ALL
+SELECT 'gym_count_mismatch',
+       (SELECT COUNT(*) FROM stg.gym_sessions) || ' in STG vs '
+    || (SELECT COUNT(*) FROM dwh.fact_gym_sessions) || ' in DWH'
+WHERE (SELECT COUNT(*) FROM stg.gym_sessions) <> (SELECT COUNT(*) FROM dwh.fact_gym_sessions)
+-- 8. Once an export is staged, every physical metric has its tracked period
+UNION ALL
+SELECT 'physical_metric_missing', m.metric
+FROM (VALUES ('steps'), ('weight'), ('gym')) m (metric)
+LEFT JOIN dwh.dim_physical_metric p ON p.metric = m.metric
+WHERE p.metric IS NULL
+  AND EXISTS (SELECT 1 FROM stg.health_export);

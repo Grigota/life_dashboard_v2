@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS dwh.dim_date (
 );
 
 -- Generated, not loaded from STG. Safe to rerun: existing dates are skipped.
+-- Starts in 2020 because the Health export has steps from 2020 and weight from 2023.
 INSERT INTO dwh.dim_date
     (date_key, year, quarter, month, month_start, day_of_month, day_of_week, iso_week)
 SELECT
@@ -21,8 +22,8 @@ SELECT
     EXTRACT(DAY     FROM d),
     EXTRACT(ISODOW  FROM d),
     EXTRACT(WEEK    FROM d)
-FROM generate_series('2025-01-01'::date, '2030-12-31'::date, INTERVAL '1 day') AS d
+FROM generate_series('2020-01-01'::date, '2030-12-31'::date, INTERVAL '1 day') AS d
 ON CONFLICT (date_key) DO NOTHING;
 
--- Check: expect 2191 rows (6 years, 2028 is a leap year)
+-- Check: expect 4018 rows (11 years, 2020, 2024 and 2028 are leap years)
 -- SELECT COUNT(*), MIN(date_key), MAX(date_key) FROM dwh.dim_date;
