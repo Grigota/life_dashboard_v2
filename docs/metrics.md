@@ -28,12 +28,16 @@ In vs Out - last 12 months
 Family - trailing 12 months, average interactions / month
 Friends - trailing 12 months, average interactions / month
 Others - trailing 12 months, average interactions / month
-Gym - annual average / month
-Steps - annual average / day
-Weight - last month average
+Gym - trailing 12 months, average sessions / month
+Steps - trailing 12 months, average steps / day
+Weight - latest month, average of daily averages
 Deep work - trailing 12 months, average hours / week
 Active days - trailing 12 months, average active days / week
 Active day - trailing 12 months, average hours / active day
+
+General rule:
+- Flows (savings, deep work, interactions, gym, steps) = trailing 12 months.
+- States (capital, weight) = the latest month only.
 
 Mental health definitions (mart.mental_deep_work):
 - Deep work = all deliberate study sessions, categories DE, English and Other.
@@ -62,3 +66,17 @@ Social health definitions (mart.social_interactions):
 - Interactions / month = window interactions / (window_days / 30.4375)
   (30.4375 = 365.25 / 12, the average month length)
 - MoM change = this month's trailing value minus last month's trailing value.
+
+Physical health definitions (mart.physical_health):
+- Source: Apple Health export. Steps from the iPhone only, weight from the PICOOC scale
+  only, gym = strength training workouts only (see stg.health_source_lookup).
+- Tracked period per metric: from tracked_from (gym: 2026-03-01) or the first record,
+  to the day before the export (the export day is incomplete).
+- Steps / day = window steps / window days with step records. Days without any step
+  record are not tracked and are left out (not counted as zero steps).
+- Gym sessions / month = window sessions / (window tracked days / 30.4375). Every day in
+  the gym period counts, so days without a session are zero.
+- Weight = average of the month's daily averages, so each day counts once however many
+  weigh-ins it has.
+- Window = the trailing 12 months ending in the reported month (gym and steps).
+- MoM change = this month's value minus last month's value.

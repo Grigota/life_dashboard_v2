@@ -48,8 +48,9 @@
 │   │   └── mental_2026-09.csv
 │   ├── physical
 │   │   ├── .DS_Store
-│   │   ├── Health data file.csv
-│   │   └── Health data file.xlsx
+│   │   └── apple_health_export
+│   │       ├── export.xml
+│   │       └── export_cda.xml
 │   └── social
 │       ├── .DS_Store
 │       ├── archive
@@ -78,6 +79,7 @@
 │   ├── 004_add_ctl_foreign_keys.sql
 │   ├── 005_init_raw_mental.sql
 │   ├── 006_init_raw_social.sql
+│   ├── 007_init_raw_health.sql
 │   ├── dwh
 │   │   ├── .gitkeep
 │   │   ├── 001_create_dim_date.sql
@@ -96,7 +98,14 @@
 │   │   ├── 014_load_fact_deep_work.sql
 │   │   ├── 015_create_dim_social_category.sql
 │   │   ├── 016_create_fact_social_interactions.sql
-│   │   └── 017_load_fact_social_interactions.sql
+│   │   ├── 017_load_fact_social_interactions.sql
+│   │   ├── 018_create_dim_physical_metric.sql
+│   │   ├── 019_create_fact_daily_steps.sql
+│   │   ├── 020_load_fact_daily_steps.sql
+│   │   ├── 021_create_fact_body_weight.sql
+│   │   ├── 022_load_fact_body_weight.sql
+│   │   ├── 023_create_fact_gym_sessions.sql
+│   │   └── 024_load_fact_gym_sessions.sql
 │   ├── mart
 │   │   ├── .gitkeep
 │   │   ├── 001_create_finance_snapshots_rub.sql
@@ -107,7 +116,8 @@
 │   │   ├── 006_create_finance_capital_allocation.sql
 │   │   ├── 007_create_finance_transactions_by_category.sql
 │   │   ├── 008_create_mental_deep_work.sql
-│   │   └── 009_create_social_interactions.sql
+│   │   ├── 009_create_social_interactions.sql
+│   │   └── 010_create_physical_health.sql
 │   └── stg
 │       ├── .gitkeep
 │       ├── 001_create_transactions_category_lookup.sql
@@ -128,7 +138,11 @@
 │       ├── 016_create_social_category_lookup.sql
 │       ├── 017_create_social.sql
 │       ├── 018_validate_social.sql
-│       └── 019_load_social.sql
+│       ├── 019_load_social.sql
+│       ├── 020_create_health_source_lookup.sql
+│       ├── 021_create_health.sql
+│       ├── 022_validate_health.sql
+│       └── 023_load_health.sql
 ├── src
 │   ├── .DS_Store
 │   ├── __init__.py
@@ -141,6 +155,7 @@
 │   │   ├── .DS_Store
 │   │   ├── __init__.py
 │   │   ├── ingestion_fx_rates.py
+│   │   ├── ingestion_health.py
 │   │   ├── ingestion_mental.py
 │   │   ├── ingestion_snapshots.py
 │   │   ├── ingestion_social.py
@@ -148,6 +163,7 @@
 │   └── staging
 │       ├── __init__.py
 │       ├── staging_fx_rates.py
+│       ├── staging_health.py
 │       ├── staging_mental.py
 │       ├── staging_snapshots.py
 │       ├── staging_social.py
@@ -158,17 +174,20 @@
     ├── conftest.py
     ├── ingestion
     │   ├── __init__.py
+    │   ├── ingestion_test_health.py
     │   ├── ingestion_test_mental.py
     │   ├── ingestion_test_social.py
     │   └── ingestion_test_transactions.py
     ├── mart
     │   ├── __init__.py
     │   ├── mart_test_mental_deep_work.py
+    │   ├── mart_test_physical_health.py
     │   └── mart_test_social_interactions.py
     └── staging
         ├── __init__.py
+        ├── staging_test_health.py
         ├── staging_test_mental.py
         ├── staging_test_social.py
         └── staging_test_transactions.py
 
-26 directories, 146 files
+27 directories, 164 files

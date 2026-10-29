@@ -158,3 +158,166 @@ Notes:
 - Data starts in September 2026. The window is shorter than 12 months until August 2027.
   Averages always divide by the days actually in the window.
 - The three categories share `window_days`, so they can be added to get a total.
+
+## Physical pillar (gym, steps, weight)
+ 
+Source: the Apple Health export (`data/physical/apple_health_export/export.xml`).
+The export holds the whole history every time, so every load is a full replace.
+The weight scale (PICOOC) syncs to Health, so one export covers all three metrics.
+ 
+### raw.health_export
+One row = the loaded export.
+ 
+| Column | Type | Description |
+|---|---|---|
+| `health_export_id` | serial PK | Surrogate key |
+| `export_date` | text | Export timestamp as written (`2026-10-29 18:55:00 +0500`) |
+| `source_file` | text | Source filename (`export.xml`) |
+| `loaded_at` | timestamp | When the row was loaded into RAW |
+| `file_run_id` | int FK → `ctl.pipeline_runs` | Ingestion run that loaded the row |
+ 
+### raw.health_records
+One row = one Health `<Record>` of a type we use (steps, body mass), from any source app.
+ 
+| Column | Type | Description |
+|---|---|---|
+| `health_record_id` | serial PK | Surrogate key |
+| `record_type` | text | `HKQuantityTypeIdentifierStepCount` or `HKQuantityTypeIdentifierBodyMass` |
+| `source_name` | text | App or device that wrote the record |
+| `unit` | text | Unit as written (`count`, `kg`) |
+| `value` | numeric | Value as written |
+| `start_date` / `end_date` / `creation_date` | text | Timestamps as written, offset included |
+| `source_file`, `loaded_at`, `file_run_id` | | As in `raw.health_export` |
+ 
+### raw.health_workouts
+One row = one Health `<Workout>`, all activity types.
+ 
+| Column | Type | Description |
+|---|---|---|
+| `health_workout_id` | serial PK | Surrogate key |
+| `activity_type` | text | e.g. `HKWorkoutActivityTypeTraditionalStrengthTraining` |
+| `source_name` | text | App that wrote the workout |
+| `duration` / `duration_unit` | numeric / text | Duration as written (`min`) |
+| `start_date` / `end_date` / `creation_date` | text | Timestamps as written |
+| `source_file`, `loaded_at`, `file_run_id` | | As in `raw.health_export` |
+ 
+### stg.health_source_lookup
+Which Health sources count, per metric, and from which date. Every
+(`source_type`, `source_name`) found in RAW must be listed, used or not.
+ 
+| Column | Type | Description |
+|---|---|---|
+| `source_type` | text PK (with `source_name`) | Record type or workout activity type |
+| `source_name` | text PK | App or device |
+| `metric` | text | `steps`, `weight`, `gym` |
+| `is_used` | boolean | Whether this source counts |
+| `tracked_from` | date | First date that counts (NULL = from the first record) |
+ 
+### stg.health_export
+One row = the export date of the staged export (local date).
+ 
+| Column | Type | Description |
+|---|---|---|
+| `health_export_id` | serial PK | Surrogate key |
+| `raw_health_export_id` | int FK → `raw.health_export` | Source row (`ON DELETE CASCADE`) |
+| `export_date` | date | Local date of the export (this day is incomplete) |
+| `file_run_id` | int FK → `ctl.pipeline_runs` | STG run that loaded the row |
+| `loaded_at` | timestamp | When the row was loaded into STG |
+ 
+### stg.steps
+One row = one step record (a short time interval) from a used source.
+ 
+| Column | Type | Description |
+|---|---|---|
+| `steps_id` | serial PK | Surrogate key |
+| `raw_health_record_id` | int FK → `raw.health_records` | Source row (`ON DELETE CASCADE`) |
+| `step_date` | date | Local date the interval starts on |
+| `steps` | numeric | Steps in the interval |
+| `source_name` | text | Source app or device |
+| `file_run_id`, `loaded_at` | | STG run and load time |
+ 
+### stg.body_weight
+One row = one weigh-in from a used source.
+ 
+| Column | Type | Description |
+|---|---|---|
+| `weight_id` | serial PK | Surrogate key |
+| `raw_health_record_id` | int FK → `raw.health_records` | Source row (`ON DELETE CASCADE`) |
+| `weigh_in_date` | date | Local date |
+| `measured_at` | timestamp | Local time as written, offset dropped |
+| `weight_kg` | numeric | Body weight |
+| `source_name` | text | Source app |
+| `file_run_id`, `loaded_at` | | STG run and load time |
+ 
+### stg.gym_sessions
+One row = one gym session (strength training workout) from `tracked_from` on.
+ 
+| Column | Type | Description |
+|---|---|---|
+| `gym_session_id` | serial PK | Surrogate key |
+| `raw_health_workout_id` | int FK → `raw.health_workouts` | Source row (`ON DELETE CASCADE`) |
+| `session_date` | date | Local date the session starts on |
+| `duration_minutes` | numeric | Session length |
+| `source_name` | text | Source app |
+| `file_run_id`, `loaded_at` | | STG run and load time |
+ 
+### dwh.dim_physical_metric
+One row = one physical metric with its tracked period.
+ 
+| Column | Type | Description |
+|---|---|---|
+| `physical_metric_id` | serial PK | Surrogate key |
+| `metric` | text UK | `steps`, `weight`, `gym` |
+| `tracked_from` | date | Lookup's `tracked_from`, otherwise the first record |
+| `tracked_to` | date | Day before the export |
+ 
+### dwh.fact_daily_steps
+One row = one day's total steps. Days without any step record are not stored.
+ 
+| Column | Type | Description |
+|---|---|---|
+| `daily_steps_id` | serial PK | Surrogate key |
+| `date_key` | date FK → `dim_date`, UK | Day (enforces the grain) |
+| `steps` | numeric | Total steps, `CHECK (steps >= 0)` |
+ 
+### dwh.fact_body_weight
+One row = one weigh-in. Several weigh-ins can share a date.
+ 
+| Column | Type | Description |
+|---|---|---|
+| `weigh_in_id` | serial PK | Surrogate key |
+| `date_key` | date FK → `dim_date` | Day |
+| `measured_at` | timestamp | Local time |
+| `weight_kg` | numeric | `CHECK (weight_kg > 0)` |
+ 
+### dwh.fact_gym_sessions
+One row = one gym session. No unique constraint. Days without a session are not stored.
+ 
+| Column | Type | Description |
+|---|---|---|
+| `gym_session_id` | serial PK | Surrogate key |
+| `date_key` | date FK → `dim_date` | Session date |
+| `duration_minutes` | numeric | `CHECK (duration_minutes > 0)` |
+ 
+### mart.physical_health (view)
+One row = one month. Each metric is filled only inside its own tracked period.
+ 
+| Column | Description |
+|---|---|
+| `month` | First day of the reported month |
+| `steps_window_days` | Days with step records in the trailing 12 months |
+| `steps_per_day` | Trailing 12 months: window steps / window days with records |
+| `steps_per_day_change` | Change vs previous month's trailing value |
+| `steps_per_day_month` | This month only: steps / days with records |
+| `gym_window_days` | Tracked days in the trailing 12 months (zero days included) |
+| `gym_window_sessions` | Sessions in the trailing 12 months |
+| `gym_sessions_per_month` | Window sessions / (gym_window_days / 30.4375) |
+| `gym_sessions_change` | Change vs previous month's trailing value |
+| `weigh_in_days` | Days with a weigh-in this month |
+| `weight_kg` | Average of this month's daily averages |
+| `weight_change` | This month's weight minus last month's (NULL if either is missing) |
+ 
+Notes:
+- Gym and steps are flows: trailing 12 months. Weight is a state: the latest month only.
+- The latest month is partial until the next export. Steps and weight are averages, and
+  gym divides by the days tracked so far, so none of them is understated.

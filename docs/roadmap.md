@@ -271,9 +271,9 @@ Build the remaining two pillars with the same pattern. Real history is short, so
 
 ### Physical metrics (from `docs/metrics.md`)
 
-- Gym: annual average / month
-- Steps: annual average / day
-- Weight: last month average
+- Gym: trailing 12 months
+- Steps: trailing 12 months
+- Weight: latest month, average of daily averages
 - All with MoM change
 
 ### Social tasks
@@ -286,19 +286,19 @@ Build the remaining two pillars with the same pattern. Real history is short, so
 
 ### Physical tasks
 
-- [ ] Inspect `Health data file.csv/.xlsx` and decide how it maps to a clean monthly format (one source per metric: gym, steps, weight)
-- [ ] Decide whether steps/weight need a different ingestion approach than monthly CSV
-- [ ] Business rules and validation checks (steps ≥ 0, weight in plausible range, etc.)
-- [ ] RAW → STG → DWH (`dwh.fact_physical` or one fact per metric, with grain documented)
-- [ ] `mart.physical_health`
-- [ ] Tests and documentation
+- [done] Inspect `Health data file.csv/.xlsx` and decide how it maps to a clean monthly format (one source per metric: gym, steps, weight)
+- [done] Decide whether steps/weight need a different ingestion approach than monthly CSV
+- [done] Business rules and validation checks (steps ≥ 0, weight in plausible range, etc.)
+- [done] RAW → STG → DWH (`dwh.fact_physical` or one fact per metric, with grain documented)
+- [done] `mart.physical_health`
+- [done] Tests and documentation
 
-### Synthetic data policy
+### Synthetic data policy (real history is enough for every pillar, so no synthetic)
 
-- [ ] Generate synthetic data only where real history is insufficient (script in `scripts/`, output in a separate, clearly named folder)
-- [ ] Mark synthetic data clearly (folder name, README note, no mixing into real files)
-- [ ] Never present synthetic numbers as real in screenshots or on LinkedIn without saying so
-- [ ] Keep real data collection going so synthetic rows can be replaced over time
+- [not needed] Generate synthetic data only where real history is insufficient (script in `scripts/`, output in a separate, clearly named folder)
+- [not needed] Mark synthetic data clearly (folder name, README note, no mixing into real files)
+- [not needed] Never present synthetic numbers as real in screenshots or on LinkedIn without saying so
+- [not needed] Keep real data collection going so synthetic rows can be replaced over time
 
 ### Deliverable
 

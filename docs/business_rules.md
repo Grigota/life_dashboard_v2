@@ -42,3 +42,22 @@ and not loaded, because July and August were not tracked and would count as zero
 Tracked period = first day of the first file's month → last day of the latest file's month.
 Interactions are sparse, so ending at the last interaction (the deep-work rule) would
 inflate the average. A file is added only once its month is complete.
+
+# physical (Apple Health export)
+Source: data/physical/apple_health_export/export.xml, the full Health export.
+It holds the whole history, so a new export replaces all RAW health rows (full refresh),
+detected by the file hash. Monthly routine: export from Health, unzip, replace the folder, run.
+RAW keeps steps and body mass records from every source, plus all workouts.
+stg.health_source_lookup decides which sources count and from which date:
+steps = iPhone ("Konrev v.4") only, because HUAWEI overlapped with it in 2020;
+weight = PICOOC only; gym = TraditionalStrengthTraining from Fitness, from 2026-03-01
+(earlier sessions were not recorded completely).
+An unknown source or workout type rejects the whole export. Add it to the lookup
+(used or not) and rerun. A renamed or new iPhone needs a new row too.
+The export day is incomplete and is not loaded; the next export brings it in.
+Dates are the local date as written in the source.
+Validation: date format, units (count, kg, min), steps >= 0, weight 30–250 kg, gym duration > 0.
+Days without any step record are left out of the average. Low days (phone in a bag)
+are kept as recorded; data is not corrected.
+Health data file.csv/.xlsx (the old weight app export) are kept in data/physical/archive/
+and not loaded: the same PICOOC history is in the Health export.
