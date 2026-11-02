@@ -61,7 +61,7 @@ def load_file(engine, source_file, run_id):
 
 def process_file(engine, source_file, raw_run_id, force=False):
     if not force and not needs_processing(engine, source_file, raw_run_id):
-        return  # STG already reflects the latest RAW version of this file
+        return True  # STG already reflects the latest RAW version of this file
 
     run_id = start_run(engine, source_type="stg", source_name=source_file, file_hash=str(raw_run_id))
 
@@ -73,16 +73,24 @@ def process_file(engine, source_file, raw_run_id, force=False):
         load_file(engine, source_file, run_id)
         finish_run_success(engine, run_id)
         print(f"{source_file}: staged")
+        return True
     except Exception as e:
         finish_run_failure(engine, run_id, e)
         print(f"{source_file}: FAILED — {e}")
+        return False
 
 
 def main():
     engine = get_engine()
     force = "--force" in sys.argv
+    failed = []
     for source_file, raw_run_id in get_files_to_process(engine):
-        process_file(engine, source_file, raw_run_id, force=force)
+        if not process_file(engine, source_file, raw_run_id, force=force):
+            failed.append(source_file)
+
+    if failed:
+        print(f"snapshots staging: {len(failed)} failed ({', '.join(failed)})")
+        sys.exit(1)
 
 
 if __name__ == "__main__":
