@@ -52,8 +52,12 @@ def fetch_rates(date):
     """
     Call the API for one historical date, source=USD, requesting every
     currency we currently track. Returns the raw JSON response.
+    Error messages never contain the URL: requests puts the access_key into it.
     """
     api_key = os.getenv("FX_API_KEY")
+    if not api_key:
+        raise ValueError("FX_API_KEY is not set in .env")
+
     url = "https://api.exchangerate.host/historical"
     params = {
         "access_key": api_key,
@@ -61,11 +65,23 @@ def fetch_rates(date):
         "source": "USD",
         "currencies": ",".join(CURRENCIES),
     }
-    response = requests.get(url, params=params)
-    data = response.json()
+
+    try:
+        response = requests.get(url, params=params, timeout=30)
+    except requests.RequestException as e:
+        # Only the error type (e.g. ConnectionError, ReadTimeout), not its text with the URL.
+        raise ValueError(f"API request failed for {date}: {type(e).__name__}") from None
+
+    if response.status_code != 200:
+        raise ValueError(f"API returned HTTP {response.status_code} for {date}")
+
+    try:
+        data = response.json()
+    except ValueError:
+        raise ValueError(f"API returned a response that is not JSON for {date}") from None
 
     if not data.get("success"):
-        raise ValueError(f"API call failed for {date}: {data}")
+        raise ValueError(f"API call failed for {date}: {data.get('error')}")
 
     return data
 
