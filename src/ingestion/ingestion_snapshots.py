@@ -67,11 +67,12 @@ def load_to_raw(engine, df, filename, run_id):
 
 
 def process_file(engine, filepath, force=False):
+    """Returns False only if this file failed. Skipped or loaded = True."""
     filename = os.path.basename(filepath)
     file_hash = get_file_hash(filepath)
 
     if not force and not needs_processing(engine, filename, file_hash):
-        return  # already loaded this exact version, nothing to do
+        return True  # already loaded this exact version, nothing to do
 
     run_id = start_run(engine, source_type="file", source_name=filename, file_hash=file_hash)
 
@@ -80,17 +81,25 @@ def process_file(engine, filepath, force=False):
         load_to_raw(engine, df, filename, run_id)
         finish_run_success(engine, run_id)
         print(f"{filename}: loaded ({len(df)} rows)")
+        return True
     except Exception as e:
         finish_run_failure(engine, run_id, e)
         print(f"{filename}: FAILED — {e}")
+        return False
 
 
 def main():
     engine = get_engine()
     force = "--force" in sys.argv
+    failed = []
     for fname in sorted(os.listdir(SNAPSHOTS_DIR)):
         if fname.endswith(".csv"):
-            process_file(engine, os.path.join(SNAPSHOTS_DIR, fname), force=force)
+            if not process_file(engine, os.path.join(SNAPSHOTS_DIR, fname), force=force):
+                failed.append(fname)
+
+    if failed:
+        print(f"snapshots ingestion: {len(failed)} failed ({', '.join(failed)})")
+        sys.exit(1)
 
 
 if __name__ == "__main__":
