@@ -1,6 +1,6 @@
 CREATE TABLE stg.snapshots (
     snapshot_id       SERIAL PRIMARY KEY,
-    raw_snapshot_id    INTEGER NOT NULL REFERENCES raw.snapshots(snapshot_id) ON DELETE CASCADE,
+    raw_snapshot_id    INTEGER NOT NULL,
     snapshot_date      DATE NOT NULL,
     amount             NUMERIC NOT NULL,
     raw_category       TEXT NOT NULL,

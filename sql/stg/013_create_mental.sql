@@ -1,7 +1,7 @@
 -- Grain: one row = one study session (as written in the source file).
 CREATE TABLE stg.mental (
     mental_id      SERIAL PRIMARY KEY,
-    raw_mental_id  INTEGER NOT NULL REFERENCES raw.mental(mental_id) ON DELETE CASCADE,
+    raw_mental_id  INTEGER NOT NULL,
     study_date     DATE NOT NULL,
     amount         NUMERIC NOT NULL,   -- minutes
     raw_category   TEXT NOT NULL,

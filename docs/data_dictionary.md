@@ -34,7 +34,7 @@ Validated sessions. One row = one study session.
 | Column | Type | Description |
 |---|---|---|
 | `mental_id` | serial PK | Surrogate key |
-| `raw_mental_id` | int FK → `raw.mental` | Source row (`ON DELETE CASCADE`) |
+| `raw_mental_id` | lineage to the RAW row, not enforced |
 | `study_date` | date | Built from the filename month + `day` |
 | `amount` | numeric | Session length in minutes (> 0) |
 | `raw_category` | text | Category as written in the source |
@@ -112,7 +112,7 @@ Validated interactions. One row = one interaction.
 | Column | Type | Description |
 |---|---|---|
 | `social_id` | serial PK | Surrogate key |
-| `raw_social_id` | int FK → `raw.social` | Source row (`ON DELETE CASCADE`) |
+| `raw_social_id` | lineage to the RAW row, not enforced |
 | `interaction_date` | date | Built from the filename month + `day` |
 | `raw_category` | text | Category as written in the source |
 | `clean_category` | text | Category from the lookup |
@@ -219,7 +219,7 @@ One row = the export date of the staged export (local date).
 | Column | Type | Description |
 |---|---|---|
 | `health_export_id` | serial PK | Surrogate key |
-| `raw_health_export_id` | int FK → `raw.health_export` | Source row (`ON DELETE CASCADE`) |
+| `raw_health_export_id` | lineage to the RAW row, not enforced |
 | `export_date` | date | Local date of the export (this day is incomplete) |
 | `file_run_id` | int FK → `ctl.pipeline_runs` | STG run that loaded the row |
 | `loaded_at` | timestamp | When the row was loaded into STG |
@@ -230,7 +230,7 @@ One row = one step record (a short time interval) from a used source.
 | Column | Type | Description |
 |---|---|---|
 | `steps_id` | serial PK | Surrogate key |
-| `raw_health_record_id` | int FK → `raw.health_records` | Source row (`ON DELETE CASCADE`) |
+| `raw_health_record_id` | lineage to the RAW row, not enforced |
 | `step_date` | date | Local date the interval starts on |
 | `steps` | numeric | Steps in the interval |
 | `source_name` | text | Source app or device |
@@ -242,7 +242,7 @@ One row = one weigh-in from a used source.
 | Column | Type | Description |
 |---|---|---|
 | `weight_id` | serial PK | Surrogate key |
-| `raw_health_record_id` | int FK → `raw.health_records` | Source row (`ON DELETE CASCADE`) |
+| `raw_health_record_id` | lineage to the RAW row, not enforced |
 | `weigh_in_date` | date | Local date |
 | `measured_at` | timestamp | Local time as written, offset dropped |
 | `weight_kg` | numeric | Body weight |
@@ -255,7 +255,7 @@ One row = one gym session (strength training workout) from `tracked_from` on.
 | Column | Type | Description |
 |---|---|---|
 | `gym_session_id` | serial PK | Surrogate key |
-| `raw_health_workout_id` | int FK → `raw.health_workouts` | Source row (`ON DELETE CASCADE`) |
+| `raw_health_workout_id` | lineage to the RAW row, not enforced |
 | `session_date` | date | Local date the session starts on |
 | `duration_minutes` | numeric | Session length |
 | `source_name` | text | Source app |

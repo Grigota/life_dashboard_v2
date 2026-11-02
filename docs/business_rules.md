@@ -12,6 +12,8 @@ category = 'Currency' → USD, everything else → RUB
 # STG layer
 A failed load attempt is recorded in ctl.pipeline_runs but never overwrites the existing RAW data for that source — RAW only advances on a successful run.
 
+A failed STG version keeps the previous good STG rows.
+
 # raw → ctl foreign keys
 `raw.transactions.file_run_id` and `raw.fx_rates.api_run_id` should reference
 `ctl.pipeline_runs.run_id` via FOREIGN KEY. The truncate order now matters. TRUNCATE ctl.pipeline_runs will fail while any table references it, and adding CASCADE to get around that would wipe raw and stg as well, so for a clean reset, truncate stg and raw first and ctl.pipeline_runs last.
