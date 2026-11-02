@@ -140,11 +140,12 @@ def load_to_raw(engine, export_date, records, workouts, filename, run_id):
 
 
 def process_file(engine, filepath, force=False):
+    """Returns False only if the export failed. Skipped or loaded = True."""
     filename = os.path.basename(filepath)
     file_hash = get_file_hash(filepath)
 
     if not force and not needs_processing(engine, filename, file_hash):
-        return  # already loaded this exact export, nothing to do
+        return True  # already loaded this exact export, nothing to do
 
     run_id = start_run(engine, source_type="file", source_name=filename, file_hash=file_hash)
 
@@ -154,9 +155,11 @@ def process_file(engine, filepath, force=False):
         finish_run_success(engine, run_id)
         print(f"{filename}: loaded ({len(records)} records, {len(workouts)} workouts, "
               f"exported {export_date})")
+        return True
     except Exception as e:
         finish_run_failure(engine, run_id, e)
         print(f"{filename}: FAILED — {e}")
+        return False
 
 
 def main():
@@ -165,7 +168,8 @@ def main():
     if not os.path.isfile(EXPORT_PATH):
         print(f"no export found at {EXPORT_PATH}")
         return
-    process_file(engine, EXPORT_PATH, force=force)
+    if not process_file(engine, EXPORT_PATH, force=force):
+        sys.exit(1)
 
 
 if __name__ == "__main__":

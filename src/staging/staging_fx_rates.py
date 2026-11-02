@@ -60,8 +60,9 @@ def load_date(engine, rate_date, run_id):
 
 
 def process_date(engine, rate_date, raw_run_id, force=False):
+    """Returns False only if this date failed. Skipped or staged = True."""
     if not force and not needs_processing(engine, rate_date, raw_run_id):
-        return  # STG already reflects the latest RAW version of this date
+        return True  # STG already reflects the latest RAW version of this date
 
     run_id = start_run(engine, source_type="stg", source_name=str(rate_date), file_hash=str(raw_run_id))
 
@@ -73,16 +74,24 @@ def process_date(engine, rate_date, raw_run_id, force=False):
         load_date(engine, rate_date, run_id)
         finish_run_success(engine, run_id)
         print(f"{rate_date}: staged")
+        return True
     except Exception as e:
         finish_run_failure(engine, run_id, e)
         print(f"{rate_date}: FAILED — {e}")
+        return False
 
 
 def main():
     engine = get_engine()
     force = "--force" in sys.argv
+    failed = []
     for rate_date, raw_run_id in get_dates_to_process(engine):
-        process_date(engine, rate_date, raw_run_id, force=force)
+        if not process_date(engine, rate_date, raw_run_id, force=force):
+            failed.append(rate_date)
+
+    if failed:
+        print(f"fx staging: {len(failed)} failed ({', '.join(str(d) for d in failed)})")
+        sys.exit(1)
 
 
 if __name__ == "__main__":

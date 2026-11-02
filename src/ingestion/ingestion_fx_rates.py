@@ -3,6 +3,7 @@ import glob
 import os
 import requests
 import pandas as pd
+import sys
 from datetime import datetime
 from sqlalchemy import text
 from src.ctl import start_run, finish_run_success, finish_run_failure
@@ -97,8 +98,9 @@ def load_to_raw(engine, data, run_id):
 
 
 def process_date(engine, date):
+    """Returns False only if this date failed. Skipped or loaded = True."""
     if rates_exist_for_date(engine, date):
-        return  # already have rates for this date, nothing to do
+        return True  # already have rates for this date, nothing to do
 
     run_id = start_run(engine, source_type="api", source_name=date)
 
@@ -107,16 +109,24 @@ def process_date(engine, date):
         load_to_raw(engine, data, run_id)
         finish_run_success(engine, run_id)
         print(f"{date}: loaded ({len(data['quotes'])} rates)")
+        return True
     except Exception as e:
         finish_run_failure(engine, run_id, e)
         print(f"{date}: FAILED — {e}")
+        return False
 
 
 def main():
     engine = get_engine()
     dates = get_snapshot_dates()
+    failed = []
     for date in dates:
-        process_date(engine, date)
+        if not process_date(engine, date):
+            failed.append(date)
+
+    if failed:
+        print(f"fx ingestion: {len(failed)} failed ({', '.join(failed)})")
+        sys.exit(1)
 
 
 if __name__ == "__main__":

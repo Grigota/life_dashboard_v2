@@ -79,6 +79,7 @@ def main():
     except Exception as e:
         finish_run_failure(engine, run_id, e)
         print(f"health: FAILED — {e}")
+        sys.exit(1)
 
 
 if __name__ == "__main__":
