@@ -4,6 +4,7 @@ import os
 import requests
 import pandas as pd
 import sys
+import time
 from datetime import datetime
 from sqlalchemy import text
 from src.ctl import start_run, finish_run_success, finish_run_failure
@@ -11,6 +12,9 @@ from src.db import get_engine
 
 SNAPSHOTS_DIR = "data/finance/snapshots"
 CURRENCIES = ["USD", "EUR", "RUB", "AED"]
+# exchangerate.host blocks quick bursts of calls (and wrongly reports it as a quota error),
+# so wait before each real API call. Skipped dates don't wait.
+API_PAUSE_SECONDS = 2
 
 
 def get_snapshot_dates():
@@ -121,6 +125,7 @@ def process_date(engine, date):
     run_id = start_run(engine, source_type="api", source_name=date)
 
     try:
+        time.sleep(API_PAUSE_SECONDS)
         data = fetch_rates(date)
         load_to_raw(engine, data, run_id)
         finish_run_success(engine, run_id)
