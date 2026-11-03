@@ -10,9 +10,8 @@ test:     adding or fixing tests
 category = 'Currency' → USD, everything else → RUB
 
 # STG layer
-A failed load attempt is recorded in ctl.pipeline_runs but never overwrites the existing RAW data for that source — RAW only advances on a successful run.
-
 A failed STG version keeps the previous good STG rows.
+Every pipeline script exits with code 1 if any file or date fails.
 
 # raw → ctl foreign keys
 `raw.transactions.file_run_id` and `raw.fx_rates.api_run_id` should reference
