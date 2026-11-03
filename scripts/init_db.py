@@ -110,7 +110,9 @@ def main():
                 conn.execute(text((ROOT / current_file).read_text()))
     except Exception as e:
         reason = str(getattr(e, "orig", e)).strip()
-        print(f"init_db: FAILED — {current_file}: {reason}")
+        # current_file is None when the connection itself failed, before any file ran.
+        where = f"{current_file}: " if current_file else ""
+        print(f"init_db: FAILED — {where}{reason}")
         sys.exit(1)
 
     print(f"init_db: {len(INIT_FILES)} files applied to '{engine.url.database}'")
