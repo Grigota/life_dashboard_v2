@@ -28,7 +28,8 @@
 │   │   │   ├── snapshots_2026-06.csv
 │   │   │   ├── snapshots_2026-07.csv
 │   │   │   ├── snapshots_2026-08.csv
-│   │   │   └── snapshots_2026-09.csv
+│   │   │   ├── snapshots_2026-09.csv
+│   │   │   └── snapshots_2026-10.csv
 │   │   └── transactions
 │   │       ├── .DS_Store
 │   │       ├── transactions_2026-01.csv
@@ -39,23 +40,31 @@
 │   │       ├── transactions_2026-06.csv
 │   │       ├── transactions_2026-07.csv
 │   │       ├── transactions_2026-08.csv
-│   │       └── transactions_2026-09.csv
+│   │       ├── transactions_2026-09.csv
+│   │       └── transactions_2026-10.csv
 │   ├── mental
 │   │   ├── .DS_Store
 │   │   ├── mental_2026-06.csv
 │   │   ├── mental_2026-07.csv
 │   │   ├── mental_2026-08.csv
-│   │   └── mental_2026-09.csv
+│   │   ├── mental_2026-09.csv
+│   │   └── mental_2026-10.csv
 │   ├── physical
 │   │   ├── .DS_Store
-│   │   └── apple_health_export
-│   │       ├── export.xml
-│   │       └── export_cda.xml
+│   │   ├── apple_health_export
+│   │   │   ├── export.xml
+│   │   │   └── export_cda.xml
+│   │   └── archive
+│   │       ├── .DS_Store
+│   │       └── apple_health_export
+│   │           ├── export.xml
+│   │           └── export_cda.xml
 │   └── social
 │       ├── .DS_Store
 │       ├── archive
 │       │   └── social_2026-06.csv
-│       └── social_2026-09.csv
+│       ├── social_2026-09.csv
+│       └── social_2026-10.csv
 ├── docker-compose.yml
 ├── docs
 │   ├── .DS_Store
@@ -174,6 +183,7 @@
     ├── conftest.py
     ├── ingestion
     │   ├── __init__.py
+    │   ├── ingestion_test_fx_rates.py
     │   ├── ingestion_test_health.py
     │   ├── ingestion_test_mental.py
     │   ├── ingestion_test_social.py
@@ -190,4 +200,4 @@
         ├── staging_test_social.py
         └── staging_test_transactions.py
 
-27 directories, 164 files
+29 directories, 172 files
