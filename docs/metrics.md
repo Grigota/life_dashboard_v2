@@ -41,7 +41,8 @@ General rule:
 
 Mental health definitions (mart.mental_deep_work):
 - Deep work = all deliberate study sessions, categories DE, English and Other.
-- Tracked period = from the first day with data to the last day with a row in the latest file.
+- Tracked period = from the first day with data to the last day of the latest month with data. 
+  A month file is added only once the month is complete.
 - Zero day = a date inside the tracked period with no session. Zero days are not stored;
   the mart derives them from dwh.dim_date.
 - Active day = a date with total minutes > 0.

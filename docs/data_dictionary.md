@@ -78,10 +78,10 @@ One row = one month. Every metric covers the trailing 12 months ending in that m
 Notes:
 - All categories (DE, English, Other) count as deep work.
 - Zero days are derived from `dwh.dim_date` for every date in the tracked period
-  (first day with data → last day with a row) that has no session.
+  (first day with data → last day of the latest month with data) that has no session.
 - The window is shorter than 12 months until June 2027, because data starts on 2026-06-14.
   Averages always divide by the days actually in the window.
-- The last month is partial until the next file arrives, so its trailing values can still change.
+- A monthly file is added only once its month is complete.
 
 ## Social pillar (interactions)
  

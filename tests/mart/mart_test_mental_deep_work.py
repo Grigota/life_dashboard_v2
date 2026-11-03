@@ -32,13 +32,13 @@ def get_rows(conn):
 
 
 def test_zero_days_count_in_the_average(db_conn):
-    # Jan 1 and Jan 3 studied, Jan 2 is a zero day -> 3 tracked days, 2 active
+    # Jan 1 and Jan 3 studied, the other 29 days of January are zero days
     load_sessions(db_conn, [(date(2029, 1, 1), 60), (date(2029, 1, 3), 60)])
     row = get_rows(db_conn)[date(2029, 1, 1)]
 
-    assert row["window_days"] == 3
-    assert float(row["deep_work_hours_per_week"]) == pytest.approx(2 / (3 / 7), abs=0.01)
-    assert float(row["active_days_per_week"]) == pytest.approx(2 / (3 / 7), abs=0.01)
+    assert row["window_days"] == 31
+    assert float(row["deep_work_hours_per_week"]) == pytest.approx(2 / (31 / 7), abs=0.01)
+    assert float(row["active_days_per_week"]) == pytest.approx(2 / (31 / 7), abs=0.01)
     assert float(row["hours_per_active_day"]) == pytest.approx(1.0, abs=0.01)
 
 
@@ -46,17 +46,17 @@ def test_several_sessions_on_one_day_are_one_active_day(db_conn):
     load_sessions(db_conn, [(date(2029, 1, 1), 30), (date(2029, 1, 1), 30), (date(2029, 1, 1), 60)])
     row = get_rows(db_conn)[date(2029, 1, 1)]
 
-    assert row["window_days"] == 1
-    assert float(row["active_days_per_week"]) == pytest.approx(7.0, abs=0.01)
+    assert row["window_days"] == 31
+    assert float(row["active_days_per_week"]) == pytest.approx(1 / (31 / 7), abs=0.01)
     assert float(row["hours_per_active_day"]) == pytest.approx(2.0, abs=0.01)
 
 
-def test_tracked_period_ends_at_last_session(db_conn):
-    # Last session on Jan 10: Jan 11-31 must not count as zero days yet
+def test_tracked_period_ends_at_month_end(db_conn):
+    # Last session on Jan 10: Jan 11-31 still count, as zero days
     load_sessions(db_conn, [(date(2029, 1, 1), 60), (date(2029, 1, 10), 60)])
     row = get_rows(db_conn)[date(2029, 1, 1)]
 
-    assert row["window_days"] == 10
+    assert row["window_days"] == 31
 
 
 def test_window_drops_months_older_than_12(db_conn):
@@ -64,7 +64,7 @@ def test_window_drops_months_older_than_12(db_conn):
     load_sessions(db_conn, [(date(2028, 1, 1), 6000), (date(2029, 1, 1), 60)])
     row = get_rows(db_conn)[date(2029, 1, 1)]
 
-    window_days = (date(2029, 1, 1) - date(2028, 2, 1)).days + 1
+    window_days = (date(2029, 1, 31) - date(2028, 2, 1)).days + 1
     assert row["window_days"] == window_days
     assert float(row["deep_work_hours_per_week"]) == pytest.approx(1 / (window_days / 7), abs=0.01)
     assert float(row["hours_per_active_day"]) == pytest.approx(1.0, abs=0.01)

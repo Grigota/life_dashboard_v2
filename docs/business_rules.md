@@ -31,7 +31,8 @@ Valid categories: DE, English, Other (matched case-insensitively, trimmed).
 All categories count as deep work. amount must be > 0 (invalid → whole file rejected).
 Zero days are not stored. They are derived in the mart from dwh.dim_date: any date
 in the tracked period with no rows is a zero day. The tracked period starts at the
-first day with data and ends at the last day with a row in the latest file.
+first day with data and ends at the last day of the latest month with data (like social).
+A file is added only once its month is complete.
 
 # social (interactions)
 Source rows are social interactions (day, category), in person or by phone.

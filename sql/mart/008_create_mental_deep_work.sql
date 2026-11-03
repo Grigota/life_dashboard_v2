@@ -3,9 +3,10 @@
 -- Until the data covers 12 months, the window is simply shorter: averages divide by the
 -- days actually tracked in the window (window_days), never by a fixed 52 weeks.
 --
--- Tracked period: from the first day with data to the last day with a row. Every date in
--- that period without a session is a zero day, derived here from dwh.dim_date
--- (zero days are not stored in the source or in the fact table).
+-- Tracked period: from the first day with data to the last day of the latest month with
+-- data. Every date in that period without a session is a zero day, derived here from
+-- dwh.dim_date (zero days are not stored). A monthly file is only added once its month
+-- is complete, so days without study at the end of a month count as zero.
 --
 -- Metrics (all categories count as deep work):
 --   deep_work_hours_per_week = window hours / (window_days / 7)
@@ -14,7 +15,9 @@
 -- *_change = this month's trailing value minus last month's trailing value.
 CREATE OR REPLACE VIEW mart.mental_deep_work AS
 WITH bounds AS (
-    SELECT MIN(date_key) AS first_day, MAX(date_key) AS last_day
+    SELECT 
+        MIN(date_key)                                                          AS first_day,
+        (DATE_TRUNC('month', MAX(date_key)) + INTERVAL '1 month - 1 day')::date AS last_day
     FROM dwh.fact_deep_work
 ),
 days AS (
