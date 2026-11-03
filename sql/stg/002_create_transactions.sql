@@ -1,4 +1,4 @@
-CREATE TABLE stg.transactions (
+CREATE TABLE IF NOT EXISTS stg.transactions (
     transaction_id     SERIAL PRIMARY KEY,
     raw_transaction_id INTEGER NOT NULL,
     transaction_date   DATE NOT NULL,

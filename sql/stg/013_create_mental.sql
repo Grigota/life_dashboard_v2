@@ -1,5 +1,5 @@
 -- Grain: one row = one study session (as written in the source file).
-CREATE TABLE stg.mental (
+CREATE TABLE IF NOT EXISTS stg.mental (
     mental_id      SERIAL PRIMARY KEY,
     raw_mental_id  INTEGER NOT NULL,
     study_date     DATE NOT NULL,

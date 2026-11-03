@@ -1,2 +1,0 @@
-ALTER TABLE raw.snapshots
-ADD COLUMN currency TEXT NOT NULL

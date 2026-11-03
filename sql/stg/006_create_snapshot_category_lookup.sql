@@ -1,8 +1,9 @@
-CREATE TABLE stg.snapshot_category_lookup (
+CREATE TABLE IF NOT EXISTS stg.snapshot_category_lookup (
     raw_category   TEXT PRIMARY KEY,
     clean_category TEXT NOT NULL
 );
 
+-- Upsert: rerunning updates rows edited here; rows removed from this file stay in the table.
 INSERT INTO stg.snapshot_category_lookup (raw_category, clean_category) VALUES
     ('Athame',      'Deposits'),
     ('Blackguard',  'Deposits'),
@@ -14,4 +15,6 @@ INSERT INTO stg.snapshot_category_lookup (raw_category, clean_category) VALUES
     ('Savings',     'Savings'),
     ('Currency',    'Currency'),
     ('Emergency',   'Emergency'),
-    ('Msc',         'Broker');
+    ('Msc',         'Broker')
+ON CONFLICT (raw_category) DO UPDATE SET
+    clean_category = EXCLUDED.clean_category;

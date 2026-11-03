@@ -1,4 +1,4 @@
-CREATE TABLE raw.transactions (
+CREATE TABLE IF NOT EXISTS raw.transactions (
 	transaction_id SERIAL PRIMARY KEY,
 	day SMALLINT NOT NULL,
 	amount NUMERIC NOT NULL,
@@ -8,17 +8,18 @@ CREATE TABLE raw.transactions (
 	file_run_id INTEGER NOT NULL
 );
 
-CREATE TABLE raw.snapshots (
+CREATE TABLE IF NOT EXISTS raw.snapshots (
 	snapshot_id SERIAL PRIMARY KEY,
 	day SMALLINT NOT NULL,
 	amount NUMERIC NOT NULL,
 	category TEXT NOT NULL,
 	source_file TEXT NOT NULL,
 	loaded_at TIMESTAMP NOT NULL,
-	file_run_id INTEGER NOT NULL
+	file_run_id INTEGER NOT NULL,
+	currency TEXT NOT NULL
 );
 
-CREATE TABLE raw.fx_rates (
+CREATE TABLE IF NOT EXISTS raw.fx_rates (
 	fx_rate_id SERIAL PRIMARY KEY,
 	date DATE NOT NULL,
 	currency_pair TEXT NOT NULL,

@@ -1,4 +1,4 @@
-CREATE TABLE ctl.pipeline_runs (
+CREATE TABLE IF NOT EXISTS ctl.pipeline_runs (
 	run_id SERIAL PRIMARY KEY,
 	source_type TEXT NOT NULL,
 	source_name TEXT NOT NULL,

@@ -1,4 +1,4 @@
-CREATE TABLE stg.snapshots (
+CREATE TABLE IF NOT EXISTS stg.snapshots (
     snapshot_id       SERIAL PRIMARY KEY,
     raw_snapshot_id    INTEGER NOT NULL,
     snapshot_date      DATE NOT NULL,

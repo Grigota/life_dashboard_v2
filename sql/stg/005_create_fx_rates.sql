@@ -1,4 +1,4 @@
-CREATE TABLE stg.fx_rates (
+CREATE TABLE IF NOT EXISTS stg.fx_rates (
     fx_rate_id     SERIAL PRIMARY KEY,
     raw_fx_rate_id INTEGER,
     rate_date      DATE NOT NULL,
