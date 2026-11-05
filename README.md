@@ -41,9 +41,9 @@ Full design rationale lives in [`docs/project_logic.md`](docs/project_logic.md).
 
 ## Status
 
-**Phase 1 — Project foundation** ✅ complete. Phase 2 (RAW ingestion) starting next. 
-See [`docs/roadmap.md`](docs/roadmap.md) for the full 9-phase plan, from raw ingestion 
-through Airflow orchestration to a public, portfolio-ready release.
+**Phases 1–8** ✅ complete: RAW → STG → DWH → MART for all four pillars, and a
+reproducible Docker setup. Next: Airflow orchestration (Phase 9).
+See [`docs/roadmap.md`](docs/roadmap.md) for the full plan.
 
 ## Tech stack
 
@@ -57,6 +57,79 @@ through Airflow orchestration to a public, portfolio-ready release.
 | CI             | GitHub Actions                 |
 | Testing        | pytest                         |
 | Visualization  | Tableau Public                 |
+
+## Run with Docker
+
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/), an
+[exchangerate.host](https://exchangerate.host) API key, and source files in `data/`:
+
+```text
+data/
+├── finance/transactions/transactions_YYYY-MM.csv
+├── finance/snapshots/snapshots_YYYY-MM.csv
+├── mental/mental_YYYY-MM.csv
+├── social/social_YYYY-MM.csv
+└── physical/apple_health_export/export.xml
+```
+
+**1. Configure.** Copy the example file and fill in a password and the API key:
+
+```bash
+cp .env.example .env
+```
+
+**2. Start the database** (Postgres 18, reachable from your machine on port 5433):
+
+```bash
+docker compose up -d db
+```
+
+**3. Build the database structure** (schemas, tables, lookups, foreign keys, mart views).
+Safe to run any number of times:
+
+```bash
+docker compose run --rm app
+```
+
+**4. Run the pipeline**, layer by layer:
+
+```bash
+docker compose run --rm app sh -c "python -m src.ingestion.ingestion_fx_rates && python -m src.ingestion.ingestion_transactions && python -m src.ingestion.ingestion_snapshots && python -m src.ingestion.ingestion_mental && python -m src.ingestion.ingestion_social && python -m src.ingestion.ingestion_health"
+docker compose run --rm app sh -c "python -m src.staging.staging_fx_rates && python -m src.staging.staging_transactions && python -m src.staging.staging_snapshots && python -m src.staging.staging_mental && python -m src.staging.staging_social && python -m src.staging.staging_health"
+docker compose run --rm app python -m src.dwh.dwh_load
+```
+
+Each script exits with a non-zero code if anything fails, so `&&` stops at the
+first failure. Rerunning is safe: files already loaded are skipped.
+
+**5. See the results.** Connect any SQL client to `localhost:5433` with the
+user and password from `.env`. Dashboard-ready views are in the `mart` schema.
+
+**Stopping:** `docker compose down` removes the containers but keeps the data
+(named volume `pgdata`). `docker compose down -v` deletes the data too.
+
+### Run without Docker
+
+With a local PostgreSQL 18 and Python 3.12:
+
+```bash
+python3 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env              # then fill in your local connection
+python3 -m scripts.init_db
+```
+
+Then run the same pipeline steps with `python3 -m ...`.
+
+### Verify a rebuild
+
+`scripts/compare_dbs.py` compares two databases (structure, every mart, every
+lookup). It was used to confirm that a database rebuilt from this repo — locally
+and in Docker — matches the original exactly:
+
+```bash
+python3 -m scripts.compare_dbs life_dashboard --port 5433
+```
 
 ## Repository structure
 
