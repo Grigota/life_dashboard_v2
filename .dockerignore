@@ -1,0 +1,11 @@
+# Keep secrets, personal data and local tooling out of the build context.
+.env
+data/
+venv/
+.venv/
+.git/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+note.md

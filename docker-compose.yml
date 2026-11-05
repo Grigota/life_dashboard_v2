@@ -18,5 +18,17 @@ services:
       timeout: 5s
       retries: 10
 
+  app:
+    build: .                        # image from the Dockerfile in this folder
+    env_file: .env                  # FX_API_KEY, DB_USER, DB_PASSWORD, DB_NAME
+    environment:                    # these override .env inside the container:
+      DB_HOST: db                   # the db service's name is its hostname on the Compose network
+      DB_PORT: "5432"               # container-to-container: Postgres's own port, not 5433
+    volumes:
+      - ./data:/app/data:ro         # source files, read-only: the pipeline only reads them
+    depends_on:
+      db:
+        condition: service_healthy  # start only after db's healthcheck passes
+
 volumes:
   pgdata:                           # named volume: the data survives stopping/removing the container
