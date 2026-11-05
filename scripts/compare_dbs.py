@@ -7,9 +7,13 @@ from the repo (init_db + pipeline) matches the real one:
 Surrogate key columns (*_id) are skipped in the data check: two correct databases
 can give the same category a different id. Everything else must match exactly.
 
-Run from the repo root:  python3 -m scripts.compare_dbs life_dashboard_clean
-(the first database is DB_NAME from .env, the second is the argument)
+Run from the repo root:
+  python3 -m scripts.compare_dbs life_dashboard_clean              # same server
+  python3 -m scripts.compare_dbs life_dashboard --port 5433        # Docker database
+(the first database is the one in .env; the second is the argument, on the same
+host and port unless --port is given)
 """
+import argparse
 import sys
 
 import pandas as pd
@@ -128,13 +132,19 @@ def compare_data(a, b, name_a, name_b):
 
 
 def main():
-    if len(sys.argv) != 2:
-        print("usage: python3 -m scripts.compare_dbs <other_database>")
-        sys.exit(2)
+    parser = argparse.ArgumentParser(description="Compare two life_dashboard databases.")
+    parser.add_argument("database", help="name of the database to compare with the one in .env")
+    parser.add_argument("--port", type=int, help="port of the second database (default: same as .env)")
+    args = parser.parse_args()
 
     a = get_engine()
-    b = create_engine(a.url.set(database=sys.argv[1]))
-    name_a, name_b = a.url.database, b.url.database
+    b_url = a.url.set(database=args.database)
+    if args.port:
+        b_url = b_url.set(port=args.port)
+    b = create_engine(b_url)
+    # Show the port so two databases with the same name can be told apart.
+    name_a = f"{a.url.database}:{a.url.port}"
+    name_b = f"{b.url.database}:{b.url.port}"
     print(f"comparing '{name_a}' with '{name_b}'")
 
     structure_ok = compare_structure(a, b, name_a, name_b)
