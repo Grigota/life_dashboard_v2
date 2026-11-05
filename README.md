@@ -110,10 +110,13 @@ user and password from `.env`. Dashboard-ready views are in the `mart` schema.
 
 ### Run without Docker
 
-With a local PostgreSQL 18 and Python 3.12:
+With a local PostgreSQL 18 and Python 3.12. Create the venv with `python3.12`
+explicitly: plain `python3` may be an older Python (on macOS it is 3.9), and the
+pinned packages need 3.11+.
 
 ```bash
-python3 -m venv venv && source venv/bin/activate
+python3.12 -m venv venv && source venv/bin/activate
+python --version                  # must print Python 3.12.x
 pip install -r requirements.txt
 cp .env.example .env              # then fill in your local connection
 python3 -m scripts.init_db
