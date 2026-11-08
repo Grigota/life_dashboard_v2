@@ -1,6 +1,8 @@
 .
 ├── .DS_Store
+├── .dockerignore
 ├── .env
+├── .env.example
 ├── .gitignore
 ├── .pytest_cache
 │   ├── .gitignore
@@ -78,13 +80,17 @@
 ├── note.md
 ├── pytest.ini
 ├── requirements.txt
+├── scripts
+│   ├── __init__.py
+│   ├── compare_dbs.py
+│   ├── init_db.py
+│   └── run_pipeline.py
 ├── sql
 │   ├── .DS_Store
 │   ├── .gitkeep
 │   ├── 000_create_schemas.sql
 │   ├── 001_init_raw.sql
 │   ├── 002_init_ctl.sql
-│   ├── 003_add_snapshot_currency.sql
 │   ├── 004_add_ctl_foreign_keys.sql
 │   ├── 005_init_raw_mental.sql
 │   ├── 006_init_raw_social.sql
@@ -200,4 +206,4 @@
         ├── staging_test_social.py
         └── staging_test_transactions.py
 
-29 directories, 172 files
+30 directories, 177 files

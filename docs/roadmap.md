@@ -315,14 +315,14 @@ Make the project reproducible and easier to run on another machine.
 
 ### Tasks
 
-- [ ] Create Dockerfile
-- [ ] Create Docker Compose configuration
-- [ ] Containerise PostgreSQL
-- [ ] Containerise application/pipeline environment
-- [ ] Configure environment variables
-- [ ] Keep secrets out of Git
-- [ ] Document local setup
-- [ ] Verify that the project can be started from a clean environment
+- [done] Create Dockerfile
+- [done] Create Docker Compose configuration
+- [done] Containerise PostgreSQL
+- [done] Containerise application/pipeline environment
+- [done] Configure environment variables
+- [done] Keep secrets out of Git
+- [done] Document local setup
+- [done] Verify that the project can be started from a clean environment
 
 ### Deliverable
 
