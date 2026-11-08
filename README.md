@@ -112,13 +112,14 @@ user and password from `.env`. Dashboard-ready views are in the `mart` schema.
 
 With a local PostgreSQL 18 and Python 3.12. Create the venv with `python3.12`
 explicitly: plain `python3` may be an older Python (on macOS it is 3.9), and the
-pinned packages need 3.11+.
+pinned packages need 3.11+. `python --version` must print `Python 3.12.x`,
+and `.env` needs your local connection (port 5432).
 
 ```bash
 python3.12 -m venv venv && source venv/bin/activate
-python --version                  # must print Python 3.12.x
+python --version
 pip install -r requirements.txt
-cp .env.example .env              # then fill in your local connection
+cp .env.example .env
 python3 -m scripts.init_db
 python3 -m scripts.run_pipeline
 ```
@@ -130,8 +131,13 @@ lookup). It was used to confirm that a database rebuilt from this repo — local
 and in Docker — matches the original exactly:
 
 ```bash
+python3 -m scripts.compare_dbs life_dashboard_clean
 python3 -m scripts.compare_dbs life_dashboard --port 5433
 ```
+
+The first database is always the one in `.env`. The argument is the second one,
+on the same port unless `--port` is given: the first line compares with another
+database on the same server (5432), the second with the database in Docker (5433).
 
 ## Repository structure
 
