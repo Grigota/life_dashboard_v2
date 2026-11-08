@@ -91,22 +91,22 @@ Safe to run any number of times:
 docker compose run --rm app
 ```
 
-**4. Run the pipeline**, layer by layer:
+**4. Run the pipeline** (ingestion → staging → dwh):
 
 ```bash
-docker compose run --rm app sh -c "python -m src.ingestion.ingestion_fx_rates && python -m src.ingestion.ingestion_transactions && python -m src.ingestion.ingestion_snapshots && python -m src.ingestion.ingestion_mental && python -m src.ingestion.ingestion_social && python -m src.ingestion.ingestion_health"
-docker compose run --rm app sh -c "python -m src.staging.staging_fx_rates && python -m src.staging.staging_transactions && python -m src.staging.staging_snapshots && python -m src.staging.staging_mental && python -m src.staging.staging_social && python -m src.staging.staging_health"
-docker compose run --rm app python -m src.dwh.dwh_load
+docker compose run --rm app python -m scripts.run_pipeline
 ```
 
-Each script exits with a non-zero code if anything fails, so `&&` stops at the
-first failure. Rerunning is safe: files already loaded are skipped.
+It stops at the first step that fails and says which one. Rerunning is safe:
+files already loaded are skipped. Each step can also be run on its own, e.g.
+`docker compose run --rm app python -m src.ingestion.ingestion_social`.
 
 **5. See the results.** Connect any SQL client to `localhost:5433` with the
 user and password from `.env`. Dashboard-ready views are in the `mart` schema.
 
 **Stopping:** `docker compose down` removes the containers but keeps the data
-(named volume `pgdata`). `docker compose down -v` deletes the data too.
+(named volume `pgdata`); `docker compose up -d db` brings it back.
+`docker compose down -v` deletes the data too.
 
 ### Run without Docker
 
@@ -120,9 +120,8 @@ python --version                  # must print Python 3.12.x
 pip install -r requirements.txt
 cp .env.example .env              # then fill in your local connection
 python3 -m scripts.init_db
+python3 -m scripts.run_pipeline
 ```
-
-Then run the same pipeline steps with `python3 -m ...`.
 
 ### Verify a rebuild
 
