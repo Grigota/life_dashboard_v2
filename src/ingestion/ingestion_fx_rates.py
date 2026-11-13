@@ -118,9 +118,9 @@ def load_to_raw(engine, data, run_id):
 
 
 def process_date(engine, date):
-    """Returns False only if this date failed. Skipped or loaded = True."""
+    """Returns 'loaded', 'skipped' or 'failed'."""
     if rates_exist_for_date(engine, date):
-        return True  # already have rates for this date, nothing to do
+        return "skipped"  # already have rates for this date, nothing to do
 
     run_id = start_run(engine, source_type="api", source_name=date)
 
@@ -130,23 +130,37 @@ def process_date(engine, date):
         load_to_raw(engine, data, run_id)
         finish_run_success(engine, run_id)
         print(f"{date}: loaded ({len(data['quotes'])} rates)")
-        return True
+        return "loaded"
     except Exception as e:
         finish_run_failure(engine, run_id, e)
         print(f"{date}: FAILED — {e}")
-        return False
+        return "failed"
 
 
 def main():
     engine = get_engine()
     dates = get_snapshot_dates()
-    failed = []
-    for date in dates:
-        if not process_date(engine, date):
-            failed.append(date)
+    if not dates:
+        # FX dates come from the snapshot files. No snapshots means a wrong
+        # path or Docker mount: fail loudly instead of a silent green run.
+        print(f"fx ingestion: no snapshot files found in {SNAPSHOTS_DIR}")
+        sys.exit(1)
 
-    if failed:
-        print(f"fx ingestion: {len(failed)} failed ({', '.join(failed)})")
+    results = {"loaded": [], "skipped": [], "failed": []}
+    for date in dates:
+        status = process_date(engine, date)
+        results[status].append(date)
+
+    # One summary line, always printed, even when nothing was fetched.
+    print(
+        f"fx ingestion: {len(dates)} dates needed, "
+        f"{len(results['loaded'])} loaded, "
+        f"{len(results['skipped'])} skipped, "
+        f"{len(results['failed'])} failed"
+    )
+
+    if results["failed"]:
+        print(f"fx ingestion: failed dates: {', '.join(results['failed'])}")
         sys.exit(1)
 
 

@@ -86,12 +86,12 @@ def load_to_raw(engine, df, filename, run_id):
 
 
 def process_file(engine, filepath, force=False):
-    """Returns False only if this file failed. Skipped or loaded = True."""
+    """Returns 'loaded', 'skipped' or 'failed'."""
     filename = os.path.basename(filepath)
     file_hash = get_file_hash(filepath)
 
     if not force and not needs_processing(engine, filename, file_hash):
-        return True  # already loaded this exact version, nothing to do
+        return "skipped"  # already loaded this exact version, nothing to do
 
     run_id = start_run(engine, source_type="file", source_name=filename, file_hash=file_hash)
 
@@ -100,24 +100,42 @@ def process_file(engine, filepath, force=False):
         load_to_raw(engine, df, filename, run_id)
         finish_run_success(engine, run_id)
         print(f"{filename}: loaded ({len(df)} rows)")
-        return True
+        return "loaded"
     except Exception as e:
         finish_run_failure(engine, run_id, e)
         print(f"{filename}: FAILED — {e}")
-        return False
+        return "failed"
 
 
 def main():
     engine = get_engine()
     force = "--force" in sys.argv
-    failed = []
-    for fname in sorted(os.listdir(TRANSACTIONS_DIR)):
-        if fname.endswith(".csv"):
-            if not process_file(engine, os.path.join(TRANSACTIONS_DIR, fname), force=force):
-                failed.append(fname)
 
-    if failed:
-        print(f"transactions ingestion: {len(failed)} failed ({', '.join(failed)})")
+    csv_files = sorted(
+        f for f in os.listdir(TRANSACTIONS_DIR)
+        if f.endswith(".csv")
+    )
+    if not csv_files:
+        # The folder always has data, so an empty folder means a wrong
+        # path or Docker mount: fail loudly instead of a silent green run.
+        print(f"transactions ingestion: no CSV files found in {TRANSACTIONS_DIR}")
+        sys.exit(1)
+
+    results = {"loaded": [], "skipped": [], "failed": []}
+    for fname in csv_files:
+        status = process_file(engine, os.path.join(TRANSACTIONS_DIR, fname), force=force)
+        results[status].append(fname)
+
+    # One summary line, always printed, even when nothing was loaded.
+    print(
+        f"transactions ingestion: {len(csv_files)} files found, "
+        f"{len(results['loaded'])} loaded, "
+        f"{len(results['skipped'])} skipped, "
+        f"{len(results['failed'])} failed"
+    )
+
+    if results["failed"]:
+        print(f"transactions ingestion: failed files: {', '.join(results['failed'])}")
         sys.exit(1)
 
 

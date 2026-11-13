@@ -1,6 +1,7 @@
 # Personal data — never commit real data
 data/
 note.md
+Claude outputs/
 
 # Environment / secrets
 .env

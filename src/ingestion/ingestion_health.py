@@ -140,12 +140,12 @@ def load_to_raw(engine, export_date, records, workouts, filename, run_id):
 
 
 def process_file(engine, filepath, force=False):
-    """Returns False only if the export failed. Skipped or loaded = True."""
+    """Returns 'loaded', 'skipped' or 'failed'."""
     filename = os.path.basename(filepath)
     file_hash = get_file_hash(filepath)
 
     if not force and not needs_processing(engine, filename, file_hash):
-        return True  # already loaded this exact export, nothing to do
+        return "skipped"  # already loaded this exact export, nothing to do
 
     run_id = start_run(engine, source_type="file", source_name=filename, file_hash=file_hash)
 
@@ -155,20 +155,28 @@ def process_file(engine, filepath, force=False):
         finish_run_success(engine, run_id)
         print(f"{filename}: loaded ({len(records)} records, {len(workouts)} workouts, "
               f"exported {export_date})")
-        return True
+        return "loaded"
     except Exception as e:
         finish_run_failure(engine, run_id, e)
         print(f"{filename}: FAILED — {e}")
-        return False
+        return "failed"
 
 
 def main():
     engine = get_engine()
     force = "--force" in sys.argv
     if not os.path.isfile(EXPORT_PATH):
-        print(f"no export found at {EXPORT_PATH}")
-        return
-    if not process_file(engine, EXPORT_PATH, force=force):
+        # The export always exists, so a missing file means a wrong path or
+        # Docker mount: fail (exit 1) instead of a silent green run.
+        print(f"health ingestion: no export found at {EXPORT_PATH}")
+        sys.exit(1)
+
+    status = process_file(engine, EXPORT_PATH, force=force)
+
+    # One summary line, always printed, even when nothing was loaded.
+    print(f"health ingestion: {os.path.basename(EXPORT_PATH)} {status}")
+
+    if status == "failed":
         sys.exit(1)
 
 
