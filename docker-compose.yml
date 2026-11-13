@@ -33,6 +33,7 @@ services:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       HOST_DATA_DIR: ${HOST_DATA_DIR}
+      FX_API_KEY: ${FX_API_KEY}
     volumes:
       - ./dags:/opt/airflow/dags                    # your DAG files, live
       - airflow_logs:/opt/airflow/logs              # task logs survive restarts
