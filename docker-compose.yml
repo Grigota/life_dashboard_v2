@@ -17,9 +17,33 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+  
+  airflow:
+    image: apache/airflow:3.3.2
+    command: standalone                     # all Airflow parts in one container
+    ports:
+      - "127.0.0.1:8080:8080"               # UI only reachable from your Mac
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${DB_USER}:${DB_PASSWORD}@db:5432/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"   # hide Airflow's ~50 demo DAGs
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"   # no login page (local only)
+      # read by the DAG file:
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      HOST_DATA_DIR: ${HOST_DATA_DIR}
+    volumes:
+      - ./dags:/opt/airflow/dags                    # your DAG files, live
+      - airflow_logs:/opt/airflow/logs              # task logs survive restarts
+      - /var/run/docker.sock:/var/run/docker.sock   # lets DockerOperator start containers
+    depends_on:
+      db:
+        condition: service_healthy
 
   app:
     build: .                        # image from the Dockerfile in this folder
+    image: life_dashboard_app:latest   # new
     env_file: .env                  # FX_API_KEY, DB_USER, DB_PASSWORD, DB_NAME
     environment:                    # these override .env inside the container:
       DB_HOST: db                   # the db service's name is its hostname on the Compose network
@@ -32,3 +56,4 @@ services:
 
 volumes:
   pgdata:                           # named volume: the data survives stopping/removing the container
+  airflow_logs:
