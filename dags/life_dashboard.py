@@ -17,7 +17,8 @@ import os
 from datetime import datetime, timedelta
 
 from docker.types import Mount
-from airflow.sdk import DAG, TaskGroup
+from airflow.sdk import DAG, TaskGroup, task
+from airflow.exceptions import AirflowException
 from airflow.providers.docker.operators.docker import DockerOperator
 
 DB_ENV = {
@@ -64,7 +65,7 @@ with DAG(
     schedule=None,          # manual runs until it's stable
     catchup=False,
     max_active_runs=1,      # never two pipeline runs at the same time
-):
+) as dag:
     pillar_groups = []
 
     for pillar, sources in PILLARS.items():
@@ -89,3 +90,12 @@ with DAG(
     dwh_load = pipeline_step("dwh_load", "src.dwh.dwh_load", trigger_rule="all_done")
 
     pillar_groups >> dwh_load
+
+    @task(trigger_rule="one_failed", retries=0)
+    def watcher():
+        """Runs only if some task failed, and fails too, so the whole run is marked failed."""
+        raise AirflowException("At least one task failed. Check the red tasks in this run.")
+
+    # Every task points to the watcher. Without it, the run state depends
+    # only on dwh_load, which succeeds even when a pillar failed.
+    list(dag.tasks) >> watcher()
