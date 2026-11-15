@@ -22,8 +22,9 @@ Only Income categories are sign-validated (amount must be positive).
 Expense categories may legitimately contain positive amounts, e.g. money lent
 out and later repaid, or a refund. These are not data errors and are not
 rejected or corrected. Expense totals are therefore computed as a net sum
-(SUM of signed amounts, then ABS), so a repayment reduces that category's
-expense instead of counting as income.
+(SUM of signed amounts, then the sign is flipped so spending is positive), so a
+repayment reduces that category's expense instead of counting as income. If repayments
+exceed spending in a month, that category's expense is negative for that month.
 
 # mental (deep work)
 Source rows are sessions (day, amount in minutes, category), not daily totals.

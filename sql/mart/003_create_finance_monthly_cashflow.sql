@@ -5,7 +5,7 @@ WITH base AS (
     SELECT
         d.month_start AS month,
         COALESCE(SUM(f.amount) FILTER (WHERE c.flow_type = 'Income'), 0)       AS income,
-        ABS(COALESCE(SUM(f.amount) FILTER (WHERE c.flow_type = 'Expense'), 0)) AS expenses,
+        -COALESCE(SUM(f.amount) FILTER (WHERE c.flow_type = 'Expense'), 0)     AS expenses,   -- sign flipped: spending is positive
         SUM(f.amount)                                                          AS cashflow
     FROM dwh.fact_transactions f
     JOIN dwh.dim_date d ON d.date_key = f.date_key
