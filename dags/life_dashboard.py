@@ -62,7 +62,7 @@ def pipeline_step(task_id, module, extra_env=None, **kwargs):
 with DAG(
     dag_id="life_dashboard",
     start_date=datetime(2026, 11, 1),
-    schedule=None,          # manual runs until it's stable
+    schedule="0 14 2 * *",   # 2nd of each month, 14:00 UTC; manual trigger still works
     catchup=False,
     max_active_runs=1,      # never two pipeline runs at the same time
 ) as dag:
