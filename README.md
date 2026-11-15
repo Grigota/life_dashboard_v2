@@ -41,8 +41,9 @@ Full design rationale lives in [`docs/project_logic.md`](docs/project_logic.md).
 
 ## Status
 
-**Phases 1–8** ✅ complete: RAW → STG → DWH → MART for all four pillars, and a
-reproducible Docker setup. Next: Airflow orchestration (Phase 9).
+**Phases 1–9** ✅ complete: RAW → STG → DWH → MART for all four pillars, a
+reproducible Docker setup, and an Airflow DAG that runs the whole pipeline.
+Next: Tableau dashboard and GitHub Actions (Phase 10).
 See [`docs/roadmap.md`](docs/roadmap.md) for the full plan.
 
 ## Tech stack
@@ -138,6 +139,79 @@ python3 -m scripts.compare_dbs life_dashboard --port 5433
 The first database is always the one in `.env`. The argument is the second one,
 on the same port unless `--port` is given: the first line compares with another
 database on the same server (5432), the second with the database in Docker (5433).
+
+## Orchestrate with Airflow
+
+Airflow runs the same steps as `scripts.run_pipeline`, as one task per step, on a
+monthly schedule. The DAG is [`dags/life_dashboard.py`](dags/life_dashboard.py).
+
+```text
+finance  : transactions, snapshots, fx_rates   (ingest → stage)
+mental   : mental                              (ingest → stage)
+social   : social                              (ingest → stage)
+physical : health                              (ingest → stage)
+                        ↓
+                    dwh_load     runs even if a pillar failed
+                        ↓
+                     watcher     fails the run if any task failed
+```
+
+### Start it
+
+Do steps 1–3 of "Run with Docker" first. Then:
+
+**1. Set `HOST_DATA_DIR`** in `.env` to the full path of `data/` on your machine,
+e.g. `/Users/you/life_dashboard_v2/data`.
+
+**2. Build the pipeline image and start Airflow:**
+
+```bash
+docker compose build app
+docker compose up -d airflow
+```
+
+**3. Open <http://localhost:8080>.** If the `life_dashboard` DAG is paused, switch
+it on, then press **Trigger**. Each task's log shows what it did, e.g.
+`mental ingestion: 5 files found, 0 loaded, 5 skipped, 0 failed`.
+
+The DAG connects task containers to the Compose network
+`life_dashboard_v2_default`. `docker-compose.yml` sets the project name
+(`name: life_dashboard_v2`), so this works whatever the folder is called.
+
+### How it works
+
+- **One task = one container.** Airflow does not install this project's packages.
+  Each task starts a container from the `app` image (DockerOperator), runs one
+  module, and exits, so a step behaves the same by hand, in `run_pipeline`, and
+  in Airflow. A task fails when its module exits non-zero.
+- **A failed pillar does not block the others.** Each pillar is its own task
+  group. `dwh_load` uses `trigger_rule="all_done"`, so it runs even when a pillar
+  failed. This is safe because a failed STG load keeps that file's last good rows.
+- **A failure is still visible.** Airflow decides a run's state from its last
+  tasks only, and `dwh_load` succeeds even after a pillar failed. The `watcher`
+  task runs only when some task failed, and fails too, so the run is marked failed.
+- **No separate validation or MART tasks.** Validation happens inside each
+  staging step (a file is accepted or rejected as a whole), and the marts are
+  views on DWH, so there is nothing to refresh.
+- **Retries only for FX rates** (2 retries, 5 minutes apart): an API can fail for
+  a moment, but a bad CSV fails the same way every time.
+- **Schedule:** the 2nd of each month at 14:00 UTC, with `catchup=False`. Airflow
+  only runs while Docker is running, so a missed run is started by hand. Runs
+  are safe to repeat: files already loaded are skipped.
+
+### Trade-offs of this setup
+
+- **Small on purpose.** One Airflow container (`airflow standalone`,
+  LocalExecutor) instead of the multi-container Celery setup from the Airflow
+  docs, which is built for many tasks on many machines. Airflow's own records
+  live in a separate `airflow` database in the same Postgres container, created
+  by `docker/postgres/create_airflow_db.sql` on a fresh volume. The DAG itself
+  would not change in a bigger setup.
+- **Docker socket.** The Airflow container mounts `/var/run/docker.sock` so it
+  can start task containers. Anything with that access can control Docker on
+  the machine. Acceptable for a local, single-user project; not for a shared server.
+- **No login page.** The UI has no password and is published on `127.0.0.1`
+  only, so it is reachable just from this machine.
 
 ## Repository structure
 

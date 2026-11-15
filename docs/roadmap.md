@@ -353,18 +353,20 @@ MART refresh
 
 ### Tasks
 
-- [ ] Set up Airflow
-- [ ] Create first DAG
-- [ ] Add ingestion tasks (one task group per pillar)
-- [ ] Add STG tasks
-- [ ] Add validation tasks
-- [ ] Add DWH tasks
-- [ ] Add MART tasks
-- [ ] Define task dependencies
-- [ ] Handle task failures (a failed pillar should not block the others)
-- [ ] Test reruns
-- [ ] Test corrected CSV reprocessing
-- [ ] Document DAG
+- [done] Set up Airflow (one `airflow standalone` container, LocalExecutor, own `airflow` database)
+- [done] Create first DAG (`example_mental`, later replaced by `life_dashboard`)
+- [done] Add ingestion tasks (one task group per pillar)
+- [done] Add STG tasks
+- [not needed] Add validation tasks (validation runs inside each staging step)
+- [done] Add DWH tasks
+- [not needed] Add MART tasks (marts are views on DWH, nothing to refresh)
+- [done] Define task dependencies
+- [done] Handle task failures (a failed pillar does not block the others; `watcher` marks the run failed)
+- [done] Test reruns
+- [done] Test corrected CSV reprocessing
+- [done] Document DAG (README "Orchestrate with Airflow" + DAG docstring)
+- [done] Print a summary line in every ingestion script; empty source folder = failure
+- [done] Schedule the DAG monthly (2nd of each month, 14:00 UTC)
 
 ### Deliverable
 

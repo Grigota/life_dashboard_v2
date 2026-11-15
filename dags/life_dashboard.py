@@ -7,6 +7,8 @@ life_dashboard: the full pipeline for all four pillars.
   physical : health                              (ingest -> stage)
                               |
                           dwh_load   (runs even if a pillar failed)
+                              |
+                           watcher   (fails the run if any task failed)
 
 Each task = one container from the app image running one module, the same
 command as by hand or in run_pipeline.py. Validation happens inside each

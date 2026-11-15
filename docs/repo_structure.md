@@ -15,7 +15,8 @@
 ├── Dockerfile
 ├── README.md
 ├── dags
-│   └── .gitkeep
+│   ├── .gitkeep
+│   └── life_dashboard.py
 ├── data
 │   ├── .DS_Store
 │   ├── finance
@@ -67,6 +68,9 @@
 │       │   └── social_2026-06.csv
 │       ├── social_2026-09.csv
 │       └── social_2026-10.csv
+├── docker
+│   └── postgres
+│       └── create_airflow_db.sql
 ├── docker-compose.yml
 ├── docs
 │   ├── .DS_Store
@@ -206,4 +210,4 @@
         ├── staging_test_social.py
         └── staging_test_transactions.py
 
-30 directories, 177 files
+32 directories, 179 files
