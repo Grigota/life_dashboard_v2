@@ -1,6 +1,10 @@
 # life_dashboard_v2 — local Docker setup.
 # Values like ${DB_USER} come from the .env file next to this file (never committed).
 
+# Fixed project name: Compose would otherwise take it from the folder name.
+# The DAG relies on the network name life_dashboard_v2_default.
+name: life_dashboard_v2
+
 services:
   db:
     image: postgres:18              # same major version as the local Postgres (18.x)
