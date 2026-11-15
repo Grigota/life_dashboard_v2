@@ -1,7 +1,8 @@
 """
 life_dashboard: the full pipeline for all four pillars.
 
-  finance  : transactions, snapshots, fx_rates   (ingest -> stage)
+  finance  : transactions, snapshots, fx_rates   (ingest -> stage;
+                                                  stage_fx_rates -> stage_snapshots)
   mental   : mental                              (ingest -> stage)
   social   : social                              (ingest -> stage)
   physical : health                              (ingest -> stage)
@@ -72,6 +73,7 @@ with DAG(
 
     for pillar, sources in PILLARS.items():
         with TaskGroup(group_id=pillar) as group:
+            stage_tasks = {}
             for source in sources:
                 if source == "fx_rates":
                     # API: can fail for a moment, so retry. Only this task gets the key.
@@ -85,6 +87,12 @@ with DAG(
 
                 stage = pipeline_step(f"stage_{source}", f"src.staging.staging_{source}")
                 ingest >> stage
+                stage_tasks[source] = stage
+
+            if pillar == "finance":
+                # Snapshot validation needs the FX rate for the snapshot date in
+                # stg.fx_rates, so FX rates are staged first (same order as run_pipeline.py).
+                stage_tasks["fx_rates"] >> stage_tasks["snapshots"]
         pillar_groups.append(group)
 
     # all_done: run when every task has finished, success or not.

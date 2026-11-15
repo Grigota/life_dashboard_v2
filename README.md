@@ -193,6 +193,9 @@ The DAG connects task containers to the Compose network
 - **No separate validation or MART tasks.** Validation happens inside each
   staging step (a file is accepted or rejected as a whole), and the marts are
   views on DWH, so there is nothing to refresh.
+- **One dependency between sources.** `stage_snapshots` waits for `stage_fx_rates`,
+  because snapshot validation needs the FX rate for the snapshot date. All other
+  sources run in parallel.
 - **Retries only for FX rates** (2 retries, 5 minutes apart): an API can fail for
   a moment, but a bad CSV fails the same way every time.
 - **Schedule:** the 2nd of each month at 14:00 UTC, with `catchup=False`. Airflow
