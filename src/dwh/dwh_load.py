@@ -1,9 +1,12 @@
 import glob
 import os
 import sys
+from pathlib import Path
+
 from sqlalchemy import text
+
+from src.ctl import finish_run_failure, finish_run_success, start_run
 from src.db import get_engine
-from src.ctl import start_run, finish_run_success, finish_run_failure
 
 SQL_DIR = "sql/dwh"
 VERIFY_FILE = "011_verify_dwh.sql"
@@ -20,7 +23,7 @@ def get_sql_files():
 
 
 def run_sql_file(conn, path):
-    conn.execute(text(open(path).read()))
+    conn.execute(text(Path(path).read_text()))
 
 
 def verify(conn):
@@ -28,7 +31,7 @@ def verify(conn):
     Runs 011_verify_dwh.sql. Returns a list of violation strings --
     empty list means every check passed.
     """
-    query = text(open(f"{SQL_DIR}/{VERIFY_FILE}").read())
+    query = text(Path(f"{SQL_DIR}/{VERIFY_FILE}").read_text())
     rows = conn.execute(query).fetchall()
     return [f"{row.check_name}: {row.detail}" for row in rows]
 

@@ -1,7 +1,10 @@
 import sys
+from pathlib import Path
+
 from sqlalchemy import text
+
+from src.ctl import finish_run_failure, finish_run_success, start_run
 from src.db import get_engine
-from src.ctl import start_run, finish_run_success, finish_run_failure
 
 
 def get_dates_to_process(engine):
@@ -47,14 +50,14 @@ def validate_date(engine, rate_date):
     Runs 008_validate_fx_rates.sql. Returns a list of violation
     strings — empty list means the date's rates are clean.
     """
-    query = text(open("sql/stg/008_validate_fx_rates.sql").read())
+    query = text(Path("sql/stg/008_validate_fx_rates.sql").read_text())
     with engine.connect() as conn:
         rows = conn.execute(query, {"rate_date": rate_date}).fetchall()
     return [row.violation for row in rows]
 
 
 def load_date(engine, rate_date, run_id):
-    query = text(open("sql/stg/009_load_fx_rates.sql").read())
+    query = text(Path("sql/stg/009_load_fx_rates.sql").read_text())
     with engine.begin() as conn:
         conn.execute(query, {"rate_date": rate_date})
 

@@ -1,11 +1,13 @@
-import os
 import hashlib
+import os
 import sys
 from datetime import datetime
+
 import pandas as pd
 from sqlalchemy import text
+
+from src.ctl import finish_run_failure, finish_run_success, start_run
 from src.db import get_engine
-from src.ctl import start_run, finish_run_success, finish_run_failure
 
 # Only .csv files directly in this folder are loaded.
 # Subfolders (e.g. data/social/archive/) are skipped on purpose.

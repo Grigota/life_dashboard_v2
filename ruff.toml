@@ -1,0 +1,10 @@
+# Linter settings for `ruff check` (run locally and in CI).
+line-length = 120   # long SQL strings and comments read better unwrapped
+
+[lint]
+ignore = [
+    # BLE001 = "do not catch every Exception". Our `except Exception` blocks are run
+    # boundaries: whatever goes wrong, the run must be logged as failed in
+    # ctl.pipeline_runs before the script moves on. Catching everything is the point.
+    "BLE001",
+]

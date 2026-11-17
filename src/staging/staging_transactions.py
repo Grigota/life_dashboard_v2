@@ -1,7 +1,11 @@
 import sys
+from pathlib import Path
+
 from sqlalchemy import text
+
+from src.ctl import finish_run_failure, finish_run_success, start_run
 from src.db import get_engine
-from src.ctl import start_run, finish_run_success, finish_run_failure
+
 
 def get_files_to_process(engine):
     """
@@ -46,14 +50,14 @@ def validate_file(engine, source_file):
     Runs 003_validate_transactions.sql. Returns a list of violation
     strings — empty list means the file is clean.
     """
-    query = text(open("sql/stg/003_validate_transactions.sql").read())
+    query = text(Path("sql/stg/003_validate_transactions.sql").read_text())
     with engine.connect() as conn:
         rows = conn.execute(query, {"source_file": source_file}).fetchall()
     return [row.violation for row in rows]
 
 
 def load_file(engine, source_file, run_id):
-    query = text(open("sql/stg/004_load_transactions.sql").read())
+    query = text(Path("sql/stg/004_load_transactions.sql").read_text())
     with engine.begin() as conn:
         conn.execute(query, {"source_file": source_file, "file_run_id": run_id})
 

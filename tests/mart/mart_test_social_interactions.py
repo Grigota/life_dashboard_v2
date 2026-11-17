@@ -6,6 +6,7 @@ transaction that is rolled back), then checks the view's numbers.
 Dates are in 2028-2029 so they can never be confused with real data.
 """
 from datetime import date
+
 import pytest
 from sqlalchemy import text
 

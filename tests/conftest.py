@@ -1,8 +1,8 @@
 import os
 
 import pytest
-from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
+
 from src.db import get_engine
 
 

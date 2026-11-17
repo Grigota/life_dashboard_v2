@@ -1,6 +1,8 @@
 from unittest.mock import patch
-from src.ingestion.ingestion_mental import needs_processing, read_and_validate
+
 import pytest
+
+from src.ingestion.ingestion_mental import needs_processing, read_and_validate
 
 
 @patch("src.ingestion.ingestion_mental.get_last_successful_hash")

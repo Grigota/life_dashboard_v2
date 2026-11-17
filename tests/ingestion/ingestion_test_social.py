@@ -1,6 +1,8 @@
 from unittest.mock import patch
-from src.ingestion.ingestion_social import needs_processing, read_and_validate
+
 import pytest
+
+from src.ingestion.ingestion_social import needs_processing, read_and_validate
 
 
 @patch("src.ingestion.ingestion_social.get_last_successful_hash")

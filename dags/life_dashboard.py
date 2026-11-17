@@ -19,10 +19,10 @@ is no MART task.
 import os
 from datetime import datetime, timedelta
 
-from docker.types import Mount
-from airflow.sdk import DAG, TaskGroup, task
 from airflow.exceptions import AirflowException
 from airflow.providers.docker.operators.docker import DockerOperator
+from airflow.sdk import DAG, TaskGroup, task
+from docker.types import Mount
 
 DB_ENV = {
     "DB_HOST": "db",

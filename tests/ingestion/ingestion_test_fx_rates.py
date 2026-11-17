@@ -1,6 +1,8 @@
-from unittest.mock import patch, Mock
+from unittest.mock import Mock, patch
+
 import pytest
 import requests
+
 from src.ingestion.ingestion_fx_rates import fetch_rates
 
 SECRET = "SECRET123"

@@ -37,7 +37,7 @@ def main():
     for step in STEPS:
         print(f"-> {step}")
         # sys.executable = the same Python that runs this script (venv or container).
-        result = subprocess.run([sys.executable, "-m", step])
+        result = subprocess.run([sys.executable, "-m", step], check=False)
         if result.returncode != 0:
             print(f"pipeline: FAILED at {step}")
             sys.exit(1)

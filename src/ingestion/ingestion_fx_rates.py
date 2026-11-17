@@ -1,13 +1,15 @@
-import re
 import glob
 import os
-import requests
-import pandas as pd
+import re
 import sys
 import time
 from datetime import datetime
+
+import pandas as pd
+import requests
 from sqlalchemy import text
-from src.ctl import start_run, finish_run_success, finish_run_failure
+
+from src.ctl import finish_run_failure, finish_run_success, start_run
 from src.db import get_engine
 
 SNAPSHOTS_DIR = "data/finance/snapshots"

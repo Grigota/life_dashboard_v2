@@ -1,7 +1,10 @@
 import sys
+from pathlib import Path
+
 from sqlalchemy import text
+
+from src.ctl import finish_run_failure, finish_run_success, start_run
 from src.db import get_engine
-from src.ctl import start_run, finish_run_success, finish_run_failure
 
 # The whole export is one source, so STG is refreshed as one unit.
 SOURCE_NAME = "export.xml"
@@ -43,14 +46,14 @@ def validate(engine):
     Runs 022_validate_health.sql. Returns a list of violation strings --
     empty list means the export is clean.
     """
-    query = text(open("sql/stg/022_validate_health.sql").read())
+    query = text(Path("sql/stg/022_validate_health.sql").read_text())
     with engine.connect() as conn:
         rows = conn.execute(query).fetchall()
     return [row.violation for row in rows]
 
 
 def load(engine, run_id):
-    query = text(open("sql/stg/023_load_health.sql").read())
+    query = text(Path("sql/stg/023_load_health.sql").read_text())
     with engine.begin() as conn:
         conn.execute(query, {"file_run_id": run_id})
 
