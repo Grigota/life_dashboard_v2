@@ -1,0 +1,56 @@
+# CI: on every push to main and every pull request, build the database
+# structure on an empty Postgres and run all tests (pure Python + db tests).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    # A throwaway Postgres next to the job, same major version as Docker/local.
+    # It starts empty and is deleted when the job ends, so the password is not a secret.
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: life_dashboard_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d life_dashboard_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Read by src/db.py (there is no .env in CI; load_dotenv just finds nothing).
+    env:
+      DB_HOST: localhost
+      DB_PORT: "5432"
+      DB_NAME: life_dashboard_ci
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v5
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip            # reuse downloaded packages between runs
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build the database structure
+        run: python -m scripts.init_db
+
+      - name: Run tests
+        run: pytest -v
