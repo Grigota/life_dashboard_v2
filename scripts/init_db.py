@@ -70,6 +70,9 @@ INIT_FILES = [
     "sql/mart/008_create_mental_deep_work.sql",
     "sql/mart/009_create_social_interactions.sql",
     "sql/mart/010_create_physical_health.sql",
+    # 8. Public views (read the views above; the only data the public dashboard uses)
+    "sql/mart/011_create_public_kpis.sql",
+    "sql/mart/012_create_public_capital_allocation.sql",
 ]
 
 # Every structure file in the repo must be in INIT_FILES, so a new file

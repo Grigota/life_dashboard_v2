@@ -11,5 +11,8 @@ SELECT
     month,
     currency,
     ROUND(capital, 2) AS capital,
-    ROUND(capital - LAG(capital) OVER (PARTITION BY currency ORDER BY month), 2) AS capital_growth
-FROM monthly;
+    ROUND(capital - LAG(capital) OVER w, 2) AS capital_growth,
+    -- growth as % of last month's capital (in that currency), for the public dashboard
+    ROUND(100.0 * (capital - LAG(capital) OVER w) / NULLIF(LAG(capital) OVER w, 0), 2) AS capital_growth_pct
+FROM monthly
+WINDOW w AS (PARTITION BY currency ORDER BY month);

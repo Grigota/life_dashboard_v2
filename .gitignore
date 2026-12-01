@@ -18,6 +18,7 @@ venv/
 # Tableau generated exports
 tableau_exports/
 *.hyper
+*.twbx
 
 # OS / editor
 .DS_Store
