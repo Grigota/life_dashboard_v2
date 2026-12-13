@@ -7,13 +7,20 @@ WITH by_group AS (
     FROM mart.finance_snapshots_rub
     GROUP BY month, capital_group
 ),
+grid AS (
+    SELECT m.month, g.capital_group, COALESCE(b.capital_rub, 0) AS capital_rub
+    FROM (SELECT DISTINCT month FROM by_group) m
+    CROSS JOIN (SELECT DISTINCT capital_group FROM dwh.dim_capital_category) g
+    LEFT JOIN by_group b
+        ON b.month = m.month AND b.capital_group = g.capital_group
+),
 shares AS (
     SELECT
         month,
         capital_group,
         capital_rub,
         100.0 * capital_rub / NULLIF(SUM(capital_rub) OVER (PARTITION BY month), 0) AS share
-    FROM by_group
+    FROM grid
 )
 SELECT
     sh.month,
