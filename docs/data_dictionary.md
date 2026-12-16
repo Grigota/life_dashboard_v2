@@ -62,25 +62,25 @@ and category. Zero days are not stored.
 | `minutes` | numeric | Session length, `CHECK (minutes > 0)` |
 
 ### mart.mental_deep_work (view)
-One row = one month. Every metric covers the trailing 12 months ending in that month.
-
+One row = one month. Every metric is that month's own value (no trailing window).
+ 
 | Column | Description |
 |---|---|
 | `month` | First day of the reported month |
-| `window_days` | Tracked days in the window, zero days included |
-| `deep_work_hours_per_week` | Window hours / (window_days / 7) |
-| `deep_work_change` | Change vs previous month's trailing value |
-| `active_days_per_week` | Window active days / (window_days / 7) |
-| `active_days_change` | Change vs previous month's trailing value |
-| `hours_per_active_day` | Window hours / window active days |
-| `hours_per_active_day_change` | Change vs previous month's trailing value |
-
+| `tracked_days` | Tracked days in the month, zero days included |
+| `deep_work_hours_per_week` | Month hours / (tracked_days / 7) |
+| `deep_work_change` | Change vs previous month's value |
+| `active_days_per_week` | Month active days / (tracked_days / 7) |
+| `active_days_change` | Change vs previous month's value |
+| `hours_per_active_day` | Month hours / month active days |
+| `hours_per_active_day_change` | Change vs previous month's value |
+ 
 Notes:
 - All categories (DE, English, Other) count as deep work.
 - Zero days are derived from `dwh.dim_date` for every date in the tracked period
   (first day with data → last day of the latest month with data) that has no session.
-- The window is shorter than 12 months until June 2027, because data starts on 2026-06-14.
-  Averages always divide by the days actually in the window.
+- The first month (June 2026) is partial, because data starts on 2026-06-14.
+  Averages always divide by the days actually tracked in the month.
 - A monthly file is added only once its month is complete.
 
 ## Social pillar (interactions)
@@ -139,25 +139,23 @@ Days without interactions are not stored.
 | `social_category_id` | int FK → `dim_social_category` | Category |
  
 ### mart.social_interactions (view)
-One row = one month x one category. Every metric covers the trailing 12 months ending in that month.
+One row = one month x one category. The metric is that month's own count (no trailing window).
  
 | Column | Description |
 |---|---|
 | `month` | First day of the reported month |
 | `category` | `Family`, `Friends`, `Other` |
-| `window_days` | Tracked days in the window |
-| `window_interactions` | Interactions in the window |
-| `interactions_per_month` | Window interactions / (window_days / 30.4375) |
-| `interactions_change` | Change vs previous month's trailing value |
+| `interactions` | Interactions in the month |
+| `interactions_change` | Change vs previous month's count |
  
 Notes:
 - An interaction is any social contact, in person or by phone.
 - The tracked period is whole months: first day of the first month with data → last day
   of the latest month with data. Months inside it without interactions count as zero.
 - Every category appears in every month (0 when unused).
-- Data starts in September 2026. The window is shorter than 12 months until August 2027.
-  Averages always divide by the days actually in the window.
-- The three categories share `window_days`, so they can be added to get a total.
+- Data starts in September 2026. A monthly file is added only once its month is complete,
+  so every tracked month is a full month.
+- The three categories can be added to get the month's total.
 
 ## Physical pillar (gym, steps, weight)
  
@@ -300,24 +298,70 @@ One row = one gym session. No unique constraint. Days without a session are not 
 | `duration_minutes` | numeric | `CHECK (duration_minutes > 0)` |
  
 ### mart.physical_health (view)
-One row = one month. Each metric is filled only inside its own tracked period.
+One row = one month. Every metric is that month's own value (no trailing window).
+Each metric is filled only inside its own tracked period.
  
 | Column | Description |
 |---|---|
 | `month` | First day of the reported month |
-| `steps_window_days` | Days with step records in the trailing 12 months |
-| `steps_per_day` | Trailing 12 months: window steps / window days with records |
-| `steps_per_day_change` | Change vs previous month's trailing value |
-| `steps_per_day_month` | This month only: steps / days with records |
-| `gym_window_days` | Tracked days in the trailing 12 months (zero days included) |
-| `gym_window_sessions` | Sessions in the trailing 12 months |
-| `gym_sessions_per_month` | Window sessions / (gym_window_days / 30.4375) |
-| `gym_sessions_change` | Change vs previous month's trailing value |
+| `steps_days` | Days with step records in the month |
+| `steps_per_day` | Month steps / days with records |
+| `steps_per_day_change` | Change vs previous month's value |
+| `gym_tracked_days` | Tracked days in the month (zero days included) |
+| `gym_sessions` | Sessions in the month |
+| `gym_sessions_per_month` | Month sessions / (gym_tracked_days / 30.4375) |
+| `gym_sessions_change` | Change vs previous month's value |
 | `weigh_in_days` | Days with a weigh-in this month |
 | `weight_kg` | Average of this month's daily averages |
 | `weight_change` | This month's weight minus last month's (NULL if either is missing) |
  
 Notes:
-- Gym and steps are flows: trailing 12 months. Weight is a state: the latest month only.
-- The latest month is partial until the next export. Steps and weight are averages, and
-  gym divides by the days tracked so far, so none of them is understated.
+- Steps and gym are monthly averages over the days tracked. The latest month is partial
+  until the next export, so none of them is understated.
+- Gym is divided by the days tracked, not by calendar days, so a partial month and 28- vs
+  31-day months stay comparable.
+- Weight is a state: the latest month is the current value.
+
+## Public views (public dashboard)
+
+Tableau Public uploads the workbook's data, and anyone may download it. These two views are
+the only data the public workbook uses. They hold rates, counts and percentages only,
+never money amounts. `tests/mart/mart_test_public.py` fails if a column is added without
+review. `scripts/export_tableau.py` exports them to `tableau_exports/public/`.
+
+### mart.public_kpis (view)
+One row = one month. Every column comes unchanged from its pillar's mart view; a metric is
+NULL in months its pillar was not tracked. Finance savings rate is trailing 12 months;
+social, physical and mental metrics are the month's own value.
+ 
+| Column | Source | Description |
+|---|---|---|
+| `month` | | First day of the reported month |
+| `savings_rate`, `savings_rate_change` | `finance_savings_rate` | Savings rate, trailing 12 months (%), and its shift |
+| `capital_growth_pct` | `finance_capital_growth` (USD rows) | Capital growth as % of the previous month's capital |
+| `family_per_month`, `friends_per_month`, `other_per_month` | `social_interactions` (`interactions`) | Interactions in the month |
+| `family_change`, `friends_change`, `other_change` | `social_interactions` | Change vs previous month's count |
+| `gym_sessions_per_month`, `gym_sessions_change` | `physical_health` | Gym sessions / month, and change vs previous month |
+| `steps_per_day`, `steps_per_day_change` | `physical_health` | Steps / day in the month, and change vs previous month |
+| `weight_kg`, `weight_change` | `physical_health` | Average of the month's daily averages, and change vs last month |
+| `deep_work_hours_per_week`, `deep_work_change` | `mental_deep_work` | Deep work h/week in the month, and change vs previous month |
+| `active_days_per_week`, `active_days_change` | `mental_deep_work` | Active days / week in the month, and change vs previous month |
+| `hours_per_active_day`, `hours_per_active_day_change` | `mental_deep_work` | Hours per active day in the month, and change vs previous month |
+ 
+Column names are unchanged from the trailing-12-month version, so the Tableau workbook and
+`tests/mart/mart_test_public.py` keep working.
+
+### mart.public_capital_allocation (view)
+One row = one month x one capital group. Shares only, no amounts. Shares are the same in
+every display currency, so the RUB rows are used.
+
+| Column | Description |
+|---|---|
+| `month` | First day of the reported month |
+| `capital_group` | `Deposits`, `Savings`, `Currency`, `Emergency`, `Broker` |
+| `share_pct` | Group's share of total capital (%) |
+| `share_change` | Change vs previous month (percentage points) |
+
+### mart.finance_capital_growth: new column
+`capital_growth_pct` = capital growth as % of last month's capital, in the row's currency.
+Used by `public_kpis` (USD rows).
