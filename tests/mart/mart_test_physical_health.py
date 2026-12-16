@@ -3,6 +3,7 @@ SQL-level tests for mart.physical_health.
 
 Each test replaces the physical facts and dwh.dim_physical_metric with a few hand-made
 rows (inside a transaction that is rolled back), then checks the view's numbers.
+Every metric is the month's own value (no trailing window).
 Dates are in 2028-2029 so they can never be confused with real data.
 """
 from datetime import date, datetime
@@ -55,19 +56,21 @@ def test_steps_skip_days_without_records(db_conn):
           steps=[(date(2029, 1, 1), 1000), (date(2029, 1, 3), 3000)])
     row = get_rows(db_conn)[date(2029, 1, 1)]
 
-    assert row["steps_window_days"] == 2
+    assert row["steps_days"] == 2
     assert float(row["steps_per_day"]) == 2000
-    assert float(row["steps_per_day_month"]) == 2000
 
 
-def test_steps_window_drops_months_older_than_12(db_conn):
-    # Jan 2028 must be outside the Jan 2029 window (Feb 2028 - Jan 2029)
-    setup(db_conn, {"steps": (date(2028, 1, 1), date(2029, 1, 31))},
-          steps=[(date(2028, 1, 1), 50000), (date(2029, 1, 1), 1000)])
-    row = get_rows(db_conn)[date(2029, 1, 1)]
+def test_steps_each_month_uses_only_its_own_days(db_conn):
+    # January's steps must not leak into February (no trailing window)
+    setup(db_conn, {"steps": (date(2029, 1, 1), date(2029, 2, 28))},
+          steps=[(date(2029, 1, 1), 50000), (date(2029, 2, 1), 3000)])
+    rows = get_rows(db_conn)
+    jan, feb = rows[date(2029, 1, 1)], rows[date(2029, 2, 1)]
 
-    assert row["steps_window_days"] == 1
-    assert float(row["steps_per_day"]) == 1000
+    assert feb["steps_days"] == 1
+    assert float(feb["steps_per_day"]) == 3000
+    assert jan["steps_per_day_change"] is None
+    assert float(feb["steps_per_day_change"]) == 3000 - 50000
 
 
 # --- gym -----------------------------------------------------------------------------
@@ -77,11 +80,14 @@ def test_gym_month_without_sessions_counts_as_zero(db_conn):
     setup(db_conn, {"gym": (date(2029, 1, 1), date(2029, 2, 28))},
           gym=[date(2029, 2, 10), date(2029, 2, 20)])
     rows = get_rows(db_conn)
-
     jan, feb = rows[date(2029, 1, 1)], rows[date(2029, 2, 1)]
+
+    assert jan["gym_tracked_days"] == 31
+    assert jan["gym_sessions"] == 0
     assert float(jan["gym_sessions_per_month"]) == 0
-    assert feb["gym_window_days"] == 31 + 28
-    assert float(feb["gym_sessions_per_month"]) == pytest.approx(2 / (59 / DAYS_PER_MONTH), abs=0.01)
+    assert feb["gym_tracked_days"] == 28
+    assert feb["gym_sessions"] == 2
+    assert float(feb["gym_sessions_per_month"]) == pytest.approx(2 / (28 / DAYS_PER_MONTH), abs=0.01)
 
 
 def test_gym_partial_month_divides_by_tracked_days(db_conn):
@@ -89,8 +95,21 @@ def test_gym_partial_month_divides_by_tracked_days(db_conn):
     setup(db_conn, {"gym": (date(2029, 1, 1), date(2029, 1, 15))}, gym=[date(2029, 1, 5)])
     row = get_rows(db_conn)[date(2029, 1, 1)]
 
-    assert row["gym_window_days"] == 15
+    assert row["gym_tracked_days"] == 15
+    assert row["gym_sessions"] == 1
     assert float(row["gym_sessions_per_month"]) == pytest.approx(1 / (15 / DAYS_PER_MONTH), abs=0.01)
+
+
+def test_gym_change_is_this_month_minus_previous_month(db_conn):
+    setup(db_conn, {"gym": (date(2029, 1, 1), date(2029, 2, 28))},
+          gym=[date(2029, 1, 5), date(2029, 1, 12), date(2029, 2, 10)])
+    rows = get_rows(db_conn)
+    jan, feb = rows[date(2029, 1, 1)], rows[date(2029, 2, 1)]
+
+    assert jan["gym_sessions_change"] is None
+    assert float(feb["gym_sessions_change"]) == pytest.approx(
+        float(feb["gym_sessions_per_month"]) - float(jan["gym_sessions_per_month"]), abs=0.01
+    )
 
 
 def test_gym_empty_before_its_period(db_conn):
@@ -101,7 +120,8 @@ def test_gym_empty_before_its_period(db_conn):
     rows = get_rows(db_conn)
 
     assert rows[date(2028, 12, 1)]["gym_sessions_per_month"] is None
-    assert rows[date(2029, 1, 1)]["gym_window_days"] == 31
+    assert rows[date(2028, 12, 1)]["gym_sessions"] is None
+    assert rows[date(2029, 1, 1)]["gym_tracked_days"] == 31
 
 
 # --- weight --------------------------------------------------------------------------

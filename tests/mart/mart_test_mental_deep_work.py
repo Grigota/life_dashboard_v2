@@ -3,7 +3,8 @@ SQL-level tests for mart.mental_deep_work.
 
 Each test replaces dwh.fact_deep_work with a few hand-made sessions (inside a
 transaction that is rolled back), then checks the view's numbers.
-Dates are in 2028-2029 so they can never be confused with real data.
+Every metric is the month's own value (no trailing window).
+Dates are in 2029 so they can never be confused with real data.
 """
 from datetime import date
 
@@ -37,7 +38,7 @@ def test_zero_days_count_in_the_average(db_conn):
     load_sessions(db_conn, [(date(2029, 1, 1), 60), (date(2029, 1, 3), 60)])
     row = get_rows(db_conn)[date(2029, 1, 1)]
 
-    assert row["window_days"] == 31
+    assert row["tracked_days"] == 31
     assert float(row["deep_work_hours_per_week"]) == pytest.approx(2 / (31 / 7), abs=0.01)
     assert float(row["active_days_per_week"]) == pytest.approx(2 / (31 / 7), abs=0.01)
     assert float(row["hours_per_active_day"]) == pytest.approx(1.0, abs=0.01)
@@ -47,7 +48,7 @@ def test_several_sessions_on_one_day_are_one_active_day(db_conn):
     load_sessions(db_conn, [(date(2029, 1, 1), 30), (date(2029, 1, 1), 30), (date(2029, 1, 1), 60)])
     row = get_rows(db_conn)[date(2029, 1, 1)]
 
-    assert row["window_days"] == 31
+    assert row["tracked_days"] == 31
     assert float(row["active_days_per_week"]) == pytest.approx(1 / (31 / 7), abs=0.01)
     assert float(row["hours_per_active_day"]) == pytest.approx(2.0, abs=0.01)
 
@@ -57,21 +58,30 @@ def test_tracked_period_ends_at_month_end(db_conn):
     load_sessions(db_conn, [(date(2029, 1, 1), 60), (date(2029, 1, 10), 60)])
     row = get_rows(db_conn)[date(2029, 1, 1)]
 
-    assert row["window_days"] == 31
+    assert row["tracked_days"] == 31
 
 
-def test_window_drops_months_older_than_12(db_conn):
-    # A big session in Jan 2028 must be outside the Jan 2029 window (Feb 2028 - Jan 2029)
-    load_sessions(db_conn, [(date(2028, 1, 1), 6000), (date(2029, 1, 1), 60)])
+def test_first_month_is_partial(db_conn):
+    # Tracking starts on Jan 15: January has 17 tracked days (15-31), and the average divides by 17
+    load_sessions(db_conn, [(date(2029, 1, 15), 60)])
     row = get_rows(db_conn)[date(2029, 1, 1)]
 
-    window_days = (date(2029, 1, 31) - date(2028, 2, 1)).days + 1
-    assert row["window_days"] == window_days
-    assert float(row["deep_work_hours_per_week"]) == pytest.approx(1 / (window_days / 7), abs=0.01)
-    assert float(row["hours_per_active_day"]) == pytest.approx(1.0, abs=0.01)
+    assert row["tracked_days"] == 17
+    assert float(row["deep_work_hours_per_week"]) == pytest.approx(1 / (17 / 7), abs=0.01)
 
 
-def test_change_is_current_minus_previous_trailing_value(db_conn):
+def test_each_month_uses_only_its_own_sessions(db_conn):
+    # A big January must not leak into February's value (no trailing window)
+    load_sessions(db_conn, [(date(2029, 1, 1), 6000), (date(2029, 2, 1), 60)])
+    feb = get_rows(db_conn)[date(2029, 2, 1)]
+
+    assert feb["tracked_days"] == 28
+    assert float(feb["deep_work_hours_per_week"]) == pytest.approx(1 / (28 / 7), abs=0.01)
+    assert float(feb["active_days_per_week"]) == pytest.approx(1 / (28 / 7), abs=0.01)
+    assert float(feb["hours_per_active_day"]) == pytest.approx(1.0, abs=0.01)
+
+
+def test_change_is_this_month_minus_previous_month(db_conn):
     load_sessions(db_conn, [
         (date(2029, 1, 1), 120), (date(2029, 1, 31), 120),
         (date(2029, 2, 1), 60), (date(2029, 2, 28), 60),

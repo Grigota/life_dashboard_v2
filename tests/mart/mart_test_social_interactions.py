@@ -3,7 +3,8 @@ SQL-level tests for mart.social_interactions.
 
 Each test replaces dwh.fact_social_interactions with a few hand-made interactions (inside a
 transaction that is rolled back), then checks the view's numbers.
-Dates are in 2028-2029 so they can never be confused with real data.
+Every metric is the month's own count (no trailing window).
+Dates are in 2029 so they can never be confused with real data.
 """
 from datetime import date
 
@@ -11,8 +12,6 @@ import pytest
 from sqlalchemy import text
 
 pytestmark = pytest.mark.db
-
-DAYS_PER_MONTH = 365.25 / 12
 
 
 def load_interactions(conn, interactions):
@@ -34,13 +33,12 @@ def get_rows(conn):
     return {(r["month"], r["category"]): r for r in rows}
 
 
-def test_whole_month_is_tracked(db_conn):
-    # Only interactions on Jan 2 and Jan 11: the whole of January still counts (31 days)
+def test_month_counts_its_interactions(db_conn):
     load_interactions(db_conn, [(date(2029, 1, 2), "Family"), (date(2029, 1, 11), "Family")])
     row = get_rows(db_conn)[(date(2029, 1, 1), "Family")]
 
-    assert row["window_days"] == 31
-    assert float(row["interactions_per_month"]) == pytest.approx(2 / (31 / DAYS_PER_MONTH), abs=0.01)
+    assert row["interactions"] == 2
+    assert row["interactions_change"] is None  # first month, nothing to compare with
 
 
 def test_unused_category_shows_zero(db_conn):
@@ -48,9 +46,7 @@ def test_unused_category_shows_zero(db_conn):
     rows = get_rows(db_conn)
 
     for category in ("Friends", "Other"):
-        row = rows[(date(2029, 1, 1), category)]
-        assert row["window_interactions"] == 0
-        assert float(row["interactions_per_month"]) == 0
+        assert rows[(date(2029, 1, 1), category)]["interactions"] == 0
 
 
 def test_month_without_interactions_counts_as_zero(db_conn):
@@ -58,23 +54,25 @@ def test_month_without_interactions_counts_as_zero(db_conn):
     load_interactions(db_conn, [(date(2029, 1, 5), "Friends"), (date(2029, 3, 5), "Friends")])
     rows = get_rows(db_conn)
 
-    assert (date(2029, 2, 1), "Friends") in rows
+    feb = rows[(date(2029, 2, 1), "Friends")]
     mar = rows[(date(2029, 3, 1), "Friends")]
-    assert mar["window_days"] == 31 + 28 + 31
-    assert float(mar["interactions_per_month"]) == pytest.approx(2 / (90 / DAYS_PER_MONTH), abs=0.01)
+    assert feb["interactions"] == 0
+    assert feb["interactions_change"] == -1
+    assert mar["interactions"] == 1
+    assert mar["interactions_change"] == 1
 
 
-def test_window_drops_months_older_than_12(db_conn):
-    # Jan 2028 must be outside the Jan 2029 window (Feb 2028 - Jan 2029)
-    load_interactions(db_conn, [(date(2028, 1, 1), "Other")] * 20 + [(date(2029, 1, 1), "Other")])
-    row = get_rows(db_conn)[(date(2029, 1, 1), "Other")]
+def test_each_month_uses_only_its_own_interactions(db_conn):
+    # Twenty interactions in January must not leak into February (no trailing window)
+    load_interactions(db_conn, [(date(2029, 1, 1), "Other")] * 20 + [(date(2029, 2, 1), "Other")])
+    rows = get_rows(db_conn)
 
-    window_days = (date(2029, 1, 31) - date(2028, 2, 1)).days + 1
-    assert row["window_days"] == window_days
-    assert row["window_interactions"] == 1
+    feb = rows[(date(2029, 2, 1), "Other")]
+    assert feb["interactions"] == 1
+    assert feb["interactions_change"] == -19
 
 
-def test_change_is_current_minus_previous_trailing_value(db_conn):
+def test_change_is_this_month_minus_previous_month(db_conn):
     load_interactions(db_conn, [
         (date(2029, 1, 3), "Family"), (date(2029, 1, 10), "Family"),
         (date(2029, 2, 3), "Family"),
@@ -83,6 +81,5 @@ def test_change_is_current_minus_previous_trailing_value(db_conn):
     jan, feb = rows[(date(2029, 1, 1), "Family")], rows[(date(2029, 2, 1), "Family")]
 
     assert jan["interactions_change"] is None
-    assert float(feb["interactions_change"]) == pytest.approx(
-        float(feb["interactions_per_month"]) - float(jan["interactions_per_month"]), abs=0.01
-    )
+    assert feb["interactions_change"] == feb["interactions"] - jan["interactions"]
+    assert feb["interactions_change"] == -1
