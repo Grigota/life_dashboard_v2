@@ -1,54 +1,57 @@
-![CI](https://github.com/Grigota/life_dashboard_v2/actions/workflows/ci.yml/badge.svg)
-
-https://public.tableau.com/views/life_dashboard_public/LifeDashboardII?:language=en-US&publish=yes&:sid=&:redirect=auth&:display_count=n&:origin=viz_share_link
-
 # life_dashboard v2
 
-A personal end-to-end Data Engineering project — and a working dashboard for
-tracking four areas of my life: **financial**, **mental**, **physical**, and
-**social** health.
+![CI](https://github.com/Grigota/life_dashboard_v2/actions/workflows/ci.yml/badge.svg)
 
-This is a clean rebuild of [`life_dashboard` v1](#), applying lessons learned
-about data modeling, validation, and version control hygiene to a more mature
-architecture.
+An end-to-end Data Engineering project on my own real data. Every month it
+collects data about four areas of my life (**financial**, **mental**, **physical**
+and **social**), validates it, models it in PostgreSQL and produces the metrics
+for my dashboard. It replaced the Excel / Power Query dashboards I used before.
 
-## Why this exists
+**[View the live dashboard on Tableau Public →](https://public.tableau.com/views/life_dashboard_public/LifeDashboardII)**
 
-Two goals, equally real:
+[![Life Dashboard on Tableau Public](docs/images/dashboard.png)](https://public.tableau.com/views/life_dashboard_public/LifeDashboardII)
 
-1. A dashboard I actually use monthly to track savings, capital growth, deep
-   work, and other personal metrics.
-2. A portfolio project demonstrating practical Data Engineering skills —
-   incremental ingestion, layered data modeling, orchestration, and CI — on
-   real, self-generated data.
+## What it does
+
+- **Incremental, idempotent ingestion** of monthly CSVs, an Apple Health export
+  and FX rates from an API. A corrected file is detected by its hash and reprocessed.
+- **Data validation in staging.** A bad file is rejected as a whole, the error is
+  logged, and its last good version stays in place.
+- **Layered warehouse** in PostgreSQL: raw → staging → facts and dimensions → mart views.
+- **Orchestration with Airflow**, scheduled monthly. A failure in one pillar does
+  not block the others.
+- **Reproducible with Docker**, tested with pytest and linted with ruff in GitHub Actions.
 
 ## Architecture
 
-```text
-CSV / API
-    ↓
-RAW    — source data, preserved as received
-    ↓
-STG    — cleaned, validated, standardised
-    ↓
-DWH    — reusable facts & dimensions
-    ↓
-MART   — dashboard-ready datasets per pillar
-    ↓
-Tableau
+```mermaid
+flowchart TD
+    subgraph SRC["Sources"]
+        A["Finance CSVs"]
+        B["FX rates API"]
+        C["Deep work CSVs"]
+        D["Social CSVs"]
+        E["Apple Health export"]
+    end
+
+    subgraph PG["PostgreSQL, orchestrated by Airflow"]
+        RAW["RAW<br/>source data as received"]
+        STG["STG<br/>validated and standardised"]
+        DWH["DWH<br/>facts and dimensions"]
+        MART["MART<br/>views with dashboard metrics"]
+        CTL["CTL<br/>pipeline runs and errors"]
+        RAW --> STG --> DWH --> MART
+        RAW -.-> CTL
+        STG -.-> CTL
+    end
+
+    SRC --> RAW
+    MART -->|CSV export of public views| T["Tableau Public"]
 ```
 
-A parallel `ctl` schema tracks file processing, validation results, and
-pipeline metadata — so failures are visible rather than silent.
-
-Full design rationale lives in [`docs/project_logic.md`](docs/project_logic.md).
-
-## Status
-
-**Phases 1–9** ✅ complete: RAW → STG → DWH → MART for all four pillars, a
-reproducible Docker setup, and an Airflow DAG that runs the whole pipeline.
-Next: Tableau dashboard and GitHub Actions (Phase 10).
-See [`docs/roadmap.md`](docs/roadmap.md) for the full plan.
+More detail: [project logic](docs/project_logic.md), [data model](docs/data_model.md),
+[business rules](docs/business_rules.md), [data dictionary](docs/data_dictionary.md),
+[roadmap](docs/roadmap.md).
 
 ## Tech stack
 
@@ -227,9 +230,9 @@ kept-up-to-date folder layout.
 
 ## Data privacy
 
-Real personal data (financial, health, etc.) never enters version control —
-`data/` is gitignored in full. Only the pipeline code, SQL, and documentation
-are public.
+Raw personal data is never committed: `data/` is gitignored in full. The public
+dashboard and its workbook in `tableau/` use only the `mart.public_*` views,
+which show rates, percentages and selected personal metrics, with no money amounts.
 
 ## Metric definitions
 
