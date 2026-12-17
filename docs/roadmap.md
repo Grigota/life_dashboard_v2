@@ -383,20 +383,20 @@ Connect the final analytical layer to the dashboard and automate code checks.
 
 ### Tableau
 
-- [ ] Connect Tableau to MART
-- [ ] Rebuild financial dashboard using v2 data
-- [ ] Add mental-health/deep-work dashboard
-- [ ] Add social-health dashboard
-- [ ] Add physical-health dashboard
-- [ ] Verify metric definitions against `docs/metrics.md`
+- [done] Connect Tableau to MART
+- [done] Rebuild financial dashboard using v2 data
+- [done] Add mental-health/deep-work dashboard
+- [done] Add social-health dashboard
+- [done] Add physical-health dashboard
+- [done] Verify metric definitions against `docs/metrics.md`
 
 ### GitHub Actions
 
-- [ ] Create CI workflow
-- [ ] Install dependencies
-- [ ] Run automated tests
-- [ ] Check pipeline code
-- [ ] Make workflow fail when tests fail
+- [done] Create CI workflow
+- [done] Install dependencies
+- [done] Run automated tests
+- [done] Check pipeline code
+- [done] Make workflow fail when tests fail
 
 ### Deliverable
 
@@ -508,21 +508,21 @@ Apache Spark is **not required** for this project. The dataset is personal-scale
 
 The project is considered complete when:
 
-- [ ] Personal CSV data can be ingested incrementally
-- [ ] FX data can be ingested from an API
-- [ ] RAW data is preserved as received
-- [ ] STG contains validated/standardised data
-- [ ] DWH contains facts and dimensions
-- [ ] MART contains dashboard-ready datasets for all four pillars
-- [ ] Every metric in `docs/metrics.md` is produced by a mart
-- [ ] Synthetic data (if used) is clearly labelled
-- [ ] Invalid data is detected and reported
-- [ ] Corrected source files can be safely reprocessed
-- [ ] Airflow orchestrates the pipeline
-- [ ] Docker provides a reproducible environment
-- [ ] Automated tests run through GitHub Actions
-- [ ] Tableau consumes the MART layer
-- [ ] Architecture and metrics are documented
+- [done] Personal CSV data can be ingested incrementally
+- [done] FX data can be ingested from an API
+- [done] RAW data is preserved as received
+- [done] STG contains validated/standardised data
+- [done] DWH contains facts and dimensions
+- [done] MART contains dashboard-ready datasets for all four pillars
+- [done] Every metric in `docs/metrics.md` is produced by a mart
+- [not needed] Synthetic data (if used) is clearly labelled
+- [done] Invalid data is detected and reported
+- [done] Corrected source files can be safely reprocessed
+- [done] Airflow orchestrates the pipeline
+- [done] Docker provides a reproducible environment
+- [done] Automated tests run through GitHub Actions
+- [done] Tableau consumes the MART layer
+- [done] Architecture and metrics are documented
 - [ ] GitHub repository is portfolio-ready
 - [ ] Project is presented on LinkedIn
 

@@ -3,6 +3,9 @@
 ├── .dockerignore
 ├── .env
 ├── .env.example
+├── .github
+│   └── workflows
+│       └── ci.yml
 ├── .gitignore
 ├── .pytest_cache
 │   ├── .gitignore
@@ -12,6 +15,18 @@
 │       └── cache
 │           ├── lastfailed
 │           └── nodeids
+├── .ruff_cache
+│   ├── .gitignore
+│   ├── 0.17.5
+│   │   ├── 1276168282603405816
+│   │   ├── 14803899069468346124
+│   │   ├── 1482293599529791152
+│   │   ├── 16492144542306288031
+│   │   ├── 218578269111969674
+│   │   ├── 2691406384572801183
+│   │   ├── 4067419347229021733
+│   │   └── 7688376634079285065
+│   └── CACHEDIR.TAG
 ├── Dockerfile
 ├── README.md
 ├── dags
@@ -32,7 +47,8 @@
 │   │   │   ├── snapshots_2026-07.csv
 │   │   │   ├── snapshots_2026-08.csv
 │   │   │   ├── snapshots_2026-09.csv
-│   │   │   └── snapshots_2026-10.csv
+│   │   │   ├── snapshots_2026-10.csv
+│   │   │   └── snapshots_2026-11.csv
 │   │   └── transactions
 │   │       ├── .DS_Store
 │   │       ├── transactions_2026-01.csv
@@ -44,14 +60,16 @@
 │   │       ├── transactions_2026-07.csv
 │   │       ├── transactions_2026-08.csv
 │   │       ├── transactions_2026-09.csv
-│   │       └── transactions_2026-10.csv
+│   │       ├── transactions_2026-10.csv
+│   │       └── transactions_2026-11.csv
 │   ├── mental
 │   │   ├── .DS_Store
 │   │   ├── mental_2026-06.csv
 │   │   ├── mental_2026-07.csv
 │   │   ├── mental_2026-08.csv
 │   │   ├── mental_2026-09.csv
-│   │   └── mental_2026-10.csv
+│   │   ├── mental_2026-10.csv
+│   │   └── mental_2026-11.csv
 │   ├── physical
 │   │   ├── .DS_Store
 │   │   ├── apple_health_export
@@ -67,7 +85,8 @@
 │       ├── archive
 │       │   └── social_2026-06.csv
 │       ├── social_2026-09.csv
-│       └── social_2026-10.csv
+│       ├── social_2026-10.csv
+│       └── social_2026-11.csv
 ├── docker
 │   └── postgres
 │       └── create_airflow_db.sql
@@ -84,9 +103,11 @@
 ├── note.md
 ├── pytest.ini
 ├── requirements.txt
+├── ruff.toml
 ├── scripts
 │   ├── __init__.py
 │   ├── compare_dbs.py
+│   ├── export_tableau.py
 │   ├── init_db.py
 │   └── run_pipeline.py
 ├── sql
@@ -136,7 +157,9 @@
 │   │   ├── 007_create_finance_transactions_by_category.sql
 │   │   ├── 008_create_mental_deep_work.sql
 │   │   ├── 009_create_social_interactions.sql
-│   │   └── 010_create_physical_health.sql
+│   │   ├── 010_create_physical_health.sql
+│   │   ├── 011_create_public_kpis.sql
+│   │   └── 012_create_public_capital_allocation.sql
 │   └── stg
 │       ├── .gitkeep
 │       ├── 001_create_transactions_category_lookup.sql
@@ -187,6 +210,24 @@
 │       ├── staging_snapshots.py
 │       ├── staging_social.py
 │       └── staging_transactions.py
+├── tableau
+│   ├── .DS_Store
+│   └── life_dashboard_public.twbx
+├── tableau_exports
+│   ├── .DS_Store
+│   ├── finance_capital_allocation.csv
+│   ├── finance_capital_growth.csv
+│   ├── finance_fx_monthly.csv
+│   ├── finance_monthly_cashflow.csv
+│   ├── finance_savings_rate.csv
+│   ├── finance_snapshots_rub.csv
+│   ├── finance_transactions_by_category.csv
+│   ├── mental_deep_work.csv
+│   ├── physical_health.csv
+│   ├── public
+│   │   ├── public_capital_allocation.csv
+│   │   └── public_kpis.csv
+│   └── social_interactions.csv
 └── tests
     ├── .DS_Store
     ├── .gitkeep
@@ -202,6 +243,7 @@
     │   ├── __init__.py
     │   ├── mart_test_mental_deep_work.py
     │   ├── mart_test_physical_health.py
+    │   ├── mart_test_public.py
     │   └── mart_test_social_interactions.py
     └── staging
         ├── __init__.py
@@ -210,4 +252,4 @@
         ├── staging_test_social.py
         └── staging_test_transactions.py
 
-32 directories, 179 files
+39 directories, 214 files

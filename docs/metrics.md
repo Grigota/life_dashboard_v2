@@ -4,7 +4,7 @@ Public dashboard metrics with examples
 1. Financial health
 Savings rate: 50% +-MoM
 Capital growth: +100$
-In vs Out: income vs expenses chart
+Capital allocaton chart
  
 2. Social health
 Family: 10 +-MoM
@@ -23,17 +23,17 @@ Active day: 2.2h/day +-MoM
  
 KPI instructions:
 Savings rate - trailing 12 months
-Capital growth - current month
-In vs Out - last 12 months
-Family - latest month, interactions in the month
-Friends - latest month, interactions in the month
-Others - latest month, interactions in the month
-Gym - latest month, sessions / month
-Steps - latest month, average steps / day
+Capital growth - latest month
+In vs Out - trailing 12 months
+Family - latest month, interactions per month
+Friends - latest month, interactions per month
+Others - latest month, interactions per month
+Gym - latest month, sessions per month
+Steps - latest month, average steps per day
 Weight - latest month, average of daily averages
-Deep work - latest month, hours / week
-Active days - latest month, active days / week
-Active day - latest month, hours / active day
+Deep work - latest month, hours per week
+Active days - latest month, active days per week
+Active day - latest month, hours per active day
  
 General rule:
 - Finance flows (savings rate, in vs out) = trailing 12 months.

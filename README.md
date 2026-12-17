@@ -1,3 +1,7 @@
+![CI](https://github.com/Grigota/life_dashboard_v2/actions/workflows/ci.yml/badge.svg)
+
+https://public.tableau.com/views/life_dashboard_public/LifeDashboardII?:language=en-US&publish=yes&:sid=&:redirect=auth&:display_count=n&:origin=viz_share_link
+
 # life_dashboard v2
 
 A personal end-to-end Data Engineering project — and a working dashboard for
