@@ -1,7 +1,6 @@
 # Personal data — never commit real data
 data/
 note.md
-Claude outputs/
 
 # Environment / secrets
 .env
@@ -19,6 +18,10 @@ venv/
 tableau_exports/
 *.hyper
 *.twbx
+!tableau/life_dashboard_public.twbx
+.~*.twbr
+tableau/*.twb
+tableau/*Files/
 
 # OS / editor
 .DS_Store
